@@ -2,6 +2,7 @@
 
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AboutController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ReviewManagementController;
@@ -24,10 +25,13 @@ use App\Http\Controllers\TimeClockController;
 
 Route::get('/', WelcomeController::class)->name('home');
 
+// Public: ang mga gumawa ng system (static, walang input)
+Route::get('about', AboutController::class)->name('about');
+
 Route::get('time-clock', [TimeClockController::class, 'index'])->name('time-clock.index');
 Route::post('time-clock', [TimeClockController::class, 'store'])->middleware('throttle:60,1')->name('time-clock.store');
 
-// Public: walang login. Naghihintay ng approval ng admin bago lumabas sa welcome page.
+// Public: walang login. Naghihintay ng approval ng naka-login na user bago lumabas sa welcome page.
 Route::get('reviews/create', [ReviewController::class, 'create'])->name('reviews.create');
 Route::post('reviews', [ReviewController::class, 'store'])->middleware('throttle:5,1')->name('reviews.store');
 
@@ -64,7 +68,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('search', SearchController::class)->name('search');
 
 
-    // Admin: i-approve, i-archive, at i-restore ang mga review (ang public form ay nasa taas)
+    // Naka-login na users: i-approve, i-archive, at i-restore ang mga review (ang public form ay nasa taas)
     Route::get('reviews', [ReviewManagementController::class, 'index'])->name('reviews.index');
     Route::patch('reviews/{review}/approve', [ReviewManagementController::class, 'approve'])
         ->whereNumber('review')

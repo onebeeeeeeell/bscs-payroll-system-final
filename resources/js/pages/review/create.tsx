@@ -16,6 +16,9 @@ const STARS = [1, 2, 3, 4, 5];
 // Pareho ng ReviewRequest: letters at single spaces lang. Ang server pa rin ang huling bantay.
 const cleanName = (value: string): string => value.replace(/[^\p{L} ]/gu, '').replace(/^ +/, '').replace(/ {2,}/g, ' ');
 
+// Letters, numbers, spaces at dot lang, pareho ng ReviewRequest.
+const cleanComment = (value: string): string => value.replace(/[^\p{L}\p{N}. ]/gu, '');
+
 // Walang spaces at lowercase lang, kasi lowercase lang ang tinatanggap ng server.
 const cleanEmail = (value: string): string => value.replace(/\s/g, '').toLowerCase();
 
@@ -148,7 +151,7 @@ export default function CreateReview() {
                             maxLength={COMMENT_MAX_LENGTH}
                             value={form.data.comment}
                             onChange={(event) => {
-                                form.setData('comment', event.target.value);
+                                form.setData('comment', cleanComment(event.target.value));
                                 form.clearErrors('comment');
                             }}
                             required
@@ -157,9 +160,12 @@ export default function CreateReview() {
                             className="border-input bg-background w-full resize-none rounded-md border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none disabled:opacity-50"
                             placeholder="What did you like? What can we improve?"
                         />
-                        <p className="text-muted-foreground text-right text-xs">
-                            {form.data.comment.length}/{COMMENT_MAX_LENGTH}
-                        </p>
+                        <div className="text-muted-foreground flex justify-between gap-3 text-xs">
+                            <p>Letters, numbers, spaces and periods only.</p>
+                            <p>
+                                {form.data.comment.length}/{COMMENT_MAX_LENGTH}
+                            </p>
+                        </div>
                         <InputError message={form.errors.comment} />
                     </div>
 

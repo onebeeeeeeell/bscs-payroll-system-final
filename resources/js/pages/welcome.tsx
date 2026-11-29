@@ -21,7 +21,7 @@ const features = [
 ];
 
 // Wala pa sa system: planado sa second semester
-const comingSoon = ['Leave management', 'Holiday pay rules', 'Exportable reports', 'Audit log', 'Roles & permissions'];
+const comingSoon = ['Leave management', 'Holiday pay rules', 'Loans & cash advances', 'Income tax withholding', 'Exportable reports', 'Audit log', 'Roles & permissions'];
 
 type ReviewItem = {
     id: number;
@@ -90,6 +90,9 @@ export default function Welcome({ summary, latest }: WelcomeProps) {
                         <a href="#reviews" className="text-muted-foreground hover:text-foreground flex h-full items-center px-5">
                             Reviews
                         </a>
+                        <Link href="/about" className="text-muted-foreground hover:text-foreground flex h-full items-center px-5">
+                            About
+                        </Link>
                     </nav>
 
                     <div className="flex w-full items-center justify-end gap-2 sm:gap-3 md:w-auto">

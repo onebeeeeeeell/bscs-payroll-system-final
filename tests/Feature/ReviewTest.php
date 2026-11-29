@@ -133,11 +133,18 @@ class ReviewTest extends TestCase
 
     public function test_comment_must_be_between_5_and_200_characters(): void
     {
-        foreach (['abcd', str_repeat('a', 201), '', ['nice system']] as $comment) {
+        foreach (['abcd', str_repeat('a', 201), '', ['nice system'], '<b>nice system</b>', 'great system!!', 'nice, system', "it's good", "line one\nline two", 'good 😀 system'] as $comment) {
             $this->attempt(['comment' => $comment])->assertSessionHasErrors('comment');
         }
 
         $this->assertDatabaseCount('reviews', 0);
+    }
+
+    public function test_comment_allows_letters_numbers_spaces_and_periods(): void
+    {
+        $this->attempt(['comment' => 'Works for 20 staff. Very easy to use.'])->assertSessionHasNoErrors();
+
+        $this->assertDatabaseCount('reviews', 1);
     }
 
     public function test_the_limits_themselves_are_still_allowed(): void

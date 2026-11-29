@@ -31,6 +31,9 @@ const STATUS_LABELS: Record<ReviewStatus, string> = {
     archived: 'Archived',
 };
 
+// Search: letters, numbers, spaces at dot lang (pareho ng comment rule)
+const BLOCKED_SEARCH_CHARS = /[^\p{L}\p{N}. ]/gu;
+
 const formatDate = (value: string): string => new Date(value).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' });
 
 export default function ReviewIndex({ reviews, filters }: Props) {
@@ -81,7 +84,7 @@ export default function ReviewIndex({ reviews, filters }: Props) {
                     getSearchValue={(row) => `${row.name} ${row.comment}`}
                     searchPlaceholder="Search this page..."
                     maxSearchLength={30}
-                    lettersOnly
+                    blockedSearchChars={BLOCKED_SEARCH_CHARS}
                     emptyMessage={`No ${filters.status} reviews.`}
                     toolbar={
                         <select

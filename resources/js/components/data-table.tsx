@@ -21,6 +21,8 @@ type DataTableProps<T> = {
     maxSearchLength?: number;
     // Search box accepts letters, spaces, and . ' - only (same characters as employee names)
     lettersOnly?: boolean;
+    // Global regex ng mga character na tatanggalin sa search box (kapag iba ang rule kaysa lettersOnly)
+    blockedSearchChars?: RegExp;
     toolbar?: ReactNode;
     /*
      * Server search mode (optional). Kapag may onSearch, hindi na sa browser
@@ -44,6 +46,7 @@ export function DataTable<T>({
     emptyMessage,
     maxSearchLength,
     lettersOnly = false,
+    blockedSearchChars,
     toolbar,
     onSearch,
     initialSearch = '',
@@ -84,7 +87,11 @@ export function DataTable<T>({
                         type="search"
                         value={search}
                         onChange={(event) => {
-                            const value = lettersOnly ? event.target.value.replace(/[^\p{L}\p{M}.'\- ]/gu, '') : event.target.value;
+                            const value = blockedSearchChars
+                                ? event.target.value.replace(blockedSearchChars, '')
+                                : lettersOnly
+                                  ? event.target.value.replace(/[^\p{L}\p{M}.'\- ]/gu, '')
+                                  : event.target.value;
 
                             setSearch(value.slice(0, maxSearchLength));
                         }}

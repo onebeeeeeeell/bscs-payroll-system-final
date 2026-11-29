@@ -50,6 +50,8 @@ class ReviewRequest extends FormRequest
                 'string',
                 'min:5',
                 'max:200',
+                // letters, numbers, spaces at dot lang (walang ibang special characters)
+                'regex:/^[\p{L}\p{N}. ]+$/u',
             ],
             // Honeypot: nakatago sa form at walang laman ng tunay na tao; ang bot lang ang pupuno.
             'website' => ['prohibited'],
@@ -64,6 +66,7 @@ class ReviewRequest extends FormRequest
         return [
             'name.regex' => 'The name may only contain letters and single spaces (no numbers or special characters).',
             'email.unique' => 'This email has already submitted a review.',
+            'comment.regex' => 'The comment may only contain letters, numbers, spaces, and periods.',
             'rating.between' => 'Please choose a rating from 1 to 5 stars.',
             'rating.required' => 'Please choose a rating from 1 to 5 stars.',
             'website.prohibited' => 'Your review could not be submitted.',
