@@ -80,7 +80,8 @@ class DashboardTest extends TestCase
 
         try {
             $data = app(DashboardService::class)->data();
-            $this->assertCount(6, DB::getQueryLog());
+            // 6 dati + 1 query ng reviews summary (isang aggregate lang, hindi isa-isang count)
+            $this->assertCount(7, DB::getQueryLog());
             $this->assertSame(2, $data['stats']['awaiting_payslip']);
         } finally {
             DB::disableQueryLog();

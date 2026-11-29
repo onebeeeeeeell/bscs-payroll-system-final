@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Department;
 use App\Models\Payroll;
 use App\Models\PayrollPeriod;
+use App\Models\Review;
 
 class DashboardService
 {
@@ -37,6 +38,9 @@ class DashboardService
             ->alphabetical()
             ->get();
 
+        // one aggregate query: pending and approved reviews + the average of the approved ones
+        $reviews = Review::query()->active()->summary()->first();
+
         return [
             'stats' => [
                 // every employee has a department, so the sum is the active total (no extra query)
@@ -51,6 +55,11 @@ class DashboardService
             'recent_payrolls' => Payroll::query()->active()->recent()->get(),
             'period_statuses' => $periodStatuses,
             'departments' => $departments,
+            'reviews' => [
+                'pending' => (int) $reviews->pending,
+                'approved' => (int) $reviews->approved,
+                'average' => round((float) $reviews->average, 1),
+            ],
         ];
     }
 }

@@ -15,12 +15,21 @@ class ReviewManagementController extends Controller
         private ReviewService $reviewService,
     ) {}
 
-    public function index(ReviewListRequest $request): Response
+    public function index(ReviewListRequest $request): Response|RedirectResponse
     {
         $filters = $request->filters();
+        $reviews = $this->reviewService->paginate($filters['status']);
+
+        // Naubos ang laman ng huling page (na-approve o na-archive lahat): lipat sa bagong huling page
+        if ($reviews->isEmpty() && $reviews->currentPage() > 1) {
+            // para hindi mawala ang success message sa pangalawang redirect
+            $request->session()->reflash();
+
+            return to_route('reviews.index', ['status' => $filters['status'], 'page' => $reviews->lastPage()]);
+        }
 
         return Inertia::render('review/index', [
-            'reviews' => $this->reviewService->paginate($filters['status']),
+            'reviews' => $reviews,
             'filters' => $filters,
         ]);
     }

@@ -1,4 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
+import { Star } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -32,6 +33,11 @@ type Props = {
     recent_payrolls: Payroll[];
     period_statuses: PeriodStatus[];
     departments: DepartmentCount[];
+    reviews: {
+        pending: number;
+        approved: number;
+        average: number;
+    };
 };
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -88,7 +94,7 @@ function StatCard({ label, value, hint }: { label: string; value: string; hint: 
     );
 }
 
-export default function Dashboard({ stats, recent_payrolls, period_statuses, departments }: Props) {
+export default function Dashboard({ stats, recent_payrolls, period_statuses, departments, reviews }: Props) {
     // the biggest department is 100% wide, the others are relative to it
     const maxEmployees = Math.max(1, ...departments.map((department) => department.employees_count));
 
@@ -182,7 +188,8 @@ export default function Dashboard({ stats, recent_payrolls, period_statuses, dep
                     </Card>
                 </div>
 
-                <Card className="border-emerald-800/10 dark:border-emerald-400/15">
+                <div className="grid gap-6 lg:grid-cols-3">
+                <Card className="border-emerald-800/10 lg:col-span-2 dark:border-emerald-400/15">
                     <CardHeader>
                         <CardTitle>Employees per department</CardTitle>
                         <CardDescription>
@@ -211,6 +218,42 @@ export default function Dashboard({ stats, recent_payrolls, period_statuses, dep
                         )}
                     </CardContent>
                 </Card>
+
+                <Card className="border-emerald-800/10 dark:border-emerald-400/15">
+                    <CardHeader>
+                        <CardTitle>Reviews</CardTitle>
+                        <CardDescription>
+                            From the public page.{' '}
+                            <Link href={route('reviews.index')} className="text-emerald-700 underline-offset-4 hover:underline dark:text-emerald-400">
+                                View all
+                            </Link>
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        <div className="flex items-end gap-3">
+                            <span className="text-4xl leading-none font-semibold">{reviews.approved > 0 ? reviews.average.toFixed(1) : '–'}</span>
+                            <div className="space-y-1 pb-0.5">
+                                <div className="flex gap-0.5" aria-label={`${reviews.average} out of 5 stars`}>
+                                    {[1, 2, 3, 4, 5].map((star) => (
+                                        <Star
+                                            key={star}
+                                            className={`size-4 ${star <= Math.round(reviews.average) ? 'fill-amber-400 text-amber-400' : 'text-slate-300 dark:text-white/25'}`}
+                                        />
+                                    ))}
+                                </div>
+                                <p className="text-muted-foreground text-xs">
+                                    {reviews.approved.toLocaleString()} approved {reviews.approved === 1 ? 'review' : 'reviews'}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="flex items-center justify-between border-t pt-4">
+                            <Badge variant={reviews.pending > 0 ? 'secondary' : 'outline'}>Waiting for approval</Badge>
+                            <span className="font-medium">{reviews.pending.toLocaleString()}</span>
+                        </div>
+                    </CardContent>
+                </Card>
+                </div>
             </div>
         </AppLayout>
     );

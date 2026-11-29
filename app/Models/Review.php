@@ -74,6 +74,20 @@ class Review extends Model
             ->groupBy('rating');
     }
 
+    /*
+     * LABEL: Summary scope
+     * Purpose: Aggregates para sa dashboard sa isang query: ilan ang naghihintay, ilan ang approved,
+     * at ang average ng approved lang. Gamitin kasama ang active() para hindi mabilang ang archived.
+     * COALESCE para 0 ang lumabas, hindi null, kapag wala pang review.
+     */
+    public function scopeSummary(Builder $query): void
+    {
+        $query
+            ->selectRaw('COALESCE(SUM(CASE WHEN approved_at IS NULL THEN 1 ELSE 0 END), 0) AS pending')
+            ->selectRaw('COALESCE(SUM(CASE WHEN approved_at IS NOT NULL THEN 1 ELSE 0 END), 0) AS approved')
+            ->selectRaw('COALESCE(AVG(CASE WHEN approved_at IS NOT NULL THEN rating END), 0) AS average');
+    }
+
     public function approve(): void
     {
         $this->forceFill(['approved_at' => now()])->save();
