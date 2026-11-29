@@ -69,10 +69,10 @@ export default function About({ course, members }: Props) {
                     <span className="h-px w-8 bg-[#1fe0a0]" />
                 </div>
                 <h1 className="mt-5 text-center text-3xl font-bold sm:text-5xl">
-                    Meet the <span className={GREEN}>team.</span>
+                    Meet the <span className={GREEN}>team</span>
                 </h1>
                 <p className="text-muted-foreground mx-auto mt-4 max-w-2xl text-center text-sm leading-relaxed sm:text-base">
-                    Four {course} students who built this payroll system as a Software Engineering project.
+                    {course} students who built this payroll system as a Software Engineering project.
                 </p>
 
                 <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
