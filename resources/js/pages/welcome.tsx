@@ -20,6 +20,9 @@ const features = [
     { icon: FileText, title: 'Payroll & Payslips', text: 'Process payroll, calculate deductions, and generate payslips with ease.' },
 ];
 
+// Wala pa sa system: planado sa second semester
+const comingSoon = ['Leave management', 'Holiday pay rules', 'Loans & cash advances', 'Income tax withholding', 'Exportable reports', 'Audit log', 'Roles & permissions'];
+
 type ReviewItem = {
     id: number;
     name: string;
@@ -171,7 +174,7 @@ export default function Welcome({ summary, latest }: WelcomeProps) {
                     </h1>
 
                     <p className="mt-7 max-w-xl text-lg leading-relaxed text-slate-600 dark:text-white/85">
-                        {brand} helps you manage employee records, attendance, and payroll — all in one secure and easy-to-use platform.
+                        {brand} is made for small workplaces and facilities. It keeps employee records, attendance, and payroll in one simple, easy-to-use place.
                     </p>
 
                     <div className="mt-8 flex flex-wrap gap-4">
@@ -225,9 +228,9 @@ export default function Welcome({ summary, latest }: WelcomeProps) {
                     <span className="h-px w-8 bg-[#1fe0a0]" />
                 </div>
                 <h2 className="mt-5 text-center text-3xl leading-tight font-bold sm:text-4xl">
-                    Everything you need for
+                    Simple on purpose,
                     <br />
-                    <span className={GREEN}>a smarter payroll process.</span>
+                    <span className={GREEN}>easy for small teams.</span>
                 </h2>
 
                 <div className="mt-12 grid gap-5 md:grid-cols-3">
@@ -259,8 +262,34 @@ export default function Welcome({ summary, latest }: WelcomeProps) {
                     Record your workday with <span className={GREEN}>Employee Clock-In.</span>
                 </h2>
                 <p className="text-muted-foreground mx-auto mt-4 max-w-xl text-center text-sm leading-relaxed">
-                    Clock in and out using your employee ID and six-digit PIN. Each employee can record one time-in and one time-out per workday.
+                    Clock in and out using your full name and six-digit PIN. Each employee can record one time-in and one time-out per workday.
                 </p>
+            </section>
+
+            {}
+            <section className="relative mx-auto max-w-6xl px-6 pb-20">
+                <div className="flex items-center justify-center gap-4 text-xs font-medium tracking-[0.2em] text-slate-600 dark:text-white/80">
+                    <span className="h-px w-8 bg-[#1fe0a0]" />
+                    COMING SOON
+                    <span className="h-px w-8 bg-[#1fe0a0]" />
+                </div>
+                <h2 className="mt-5 text-center text-3xl font-bold sm:text-4xl">
+                    More features, <span className={GREEN}>coming next semester.</span>
+                </h2>
+                <p className="text-muted-foreground mx-auto mt-4 max-w-2xl text-center text-sm leading-relaxed">
+                    We kept the system simple on purpose, so small teams can start using it right away. These features are not available yet, and we plan to add them in
+                    the second semester.
+                </p>
+                <ul className="mt-8 flex flex-wrap justify-center gap-3">
+                    {comingSoon.map((item) => (
+                        <li
+                            key={item}
+                            className="rounded-full border border-emerald-800/15 bg-emerald-50/70 px-4 py-2 text-sm dark:border-[#1fe0a0]/30 dark:bg-[#041a13]/60"
+                        >
+                            {item}
+                        </li>
+                    ))}
+                </ul>
             </section>
 
             {}
