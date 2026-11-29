@@ -21,7 +21,7 @@ const features = [
 ];
 
 // Wala pa sa system: planado sa second semester
-const comingSoon = ['Leave management', 'Holiday pay rules', 'Loans & cash advances', 'Income tax withholding', 'Exportable reports', 'Audit log', 'Roles & permissions'];
+const comingSoon = ['Leave management', 'Holiday pay rules', 'Exportable reports', 'Audit log', 'Roles & permissions'];
 
 type ReviewItem = {
     id: number;
