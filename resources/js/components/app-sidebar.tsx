@@ -3,7 +3,7 @@ import { NavUser } from '@/components/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/react';
-import { Calendar, CalendarRange, FileText, HandCoins, LayoutGrid, Settings, SlidersHorizontal, Users } from 'lucide-react';
+import { Calendar, CalendarRange, FileText, HandCoins, LayoutGrid, Settings, SlidersHorizontal, Star, Users } from 'lucide-react';
 import AppLogo from './app-logo';
 
 export function AppSidebar() {
@@ -53,6 +53,11 @@ export function AppSidebar() {
     ];
 
     const adminNavItems: NavItem[] = [
+        {
+            title: 'Reviews',
+            url: '/reviews',
+            icon: Star,
+        },
         {
             title: 'Settings',
             url: '/settings',
