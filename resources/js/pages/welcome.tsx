@@ -71,9 +71,7 @@ export default function Welcome({ summary, latest }: WelcomeProps) {
             <header className="relative z-20 border-b border-slate-200 bg-white/90 backdrop-blur dark:border-white/5 dark:bg-[#03100c]/80">
                 <div className="mx-auto flex min-h-[78px] max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-3 py-3 sm:px-6 md:flex-nowrap md:py-0">
                     <Link href="/" className="flex min-w-0 items-center gap-2 sm:gap-3">
-                        <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#1fe0a0] text-[#03100c] sm:size-10">
-                            <AppLogoIcon className="size-6 fill-current" />
-                        </div>
+                        <AppLogoIcon className="size-9 shrink-0 rounded-xl object-contain sm:size-10" />
                         <span className="text-lg font-bold tracking-tight whitespace-nowrap sm:text-2xl">
                             {first} <span className={GREEN}>{rest.join(' ')}</span>
                         </span>
