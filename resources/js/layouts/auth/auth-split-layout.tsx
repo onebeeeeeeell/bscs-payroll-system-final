@@ -28,20 +28,20 @@ export default function AuthSplitLayout({ children, title, description }: AuthLa
                 <section className="relative z-10 max-w-xl space-y-5">
                     <div className="inline-flex items-center gap-2 rounded-full bg-emerald-700/10 px-3 py-1.5 text-xs font-semibold tracking-wide text-emerald-800 dark:bg-emerald-400/10 dark:text-emerald-300">
                         <span className="size-1.5 rounded-full bg-emerald-700 dark:bg-emerald-400" />
-                        PAYROLL, ATTENDANCE &amp; COMPLIANCE
+                        PAYROLL, ATTENDANCE &amp; PAYSLIPS
                     </div>
 
                     <h2 className="max-w-lg text-4xl leading-tight font-semibold tracking-tight xl:text-5xl">
                         The calm center for every <span className="text-emerald-700 dark:text-emerald-400">pay cycle.</span>
                     </h2>
                     <p className="text-muted-foreground max-w-lg text-base leading-relaxed">
-                        Run accurate payroll, review attendance, and keep statutory records ready, all from one secure workspace.
+                        Manage employee records, track attendance, and process payroll, all in one simple workspace.
                     </p>
                 </section>
 
                 <div className="text-muted-foreground relative z-10 flex items-center gap-2 text-sm">
                     <ShieldCheck className="size-4 text-emerald-700 dark:text-emerald-400" />
-                    <span>Encrypted access · Audit logged</span>
+                    <span>Secure login · Password protected</span>
                 </div>
             </aside>
 
