@@ -42,7 +42,8 @@ class HandleInertiaRequests extends Middleware
                 'success' => fn () => $request->session()->get('success'),
             ],
             'auth' => [
-                'user' => $request->user(),
+                // Ito lang ang ginagamit ng sidebar, header at profile page (email_verified_at para sa verify notice)
+                'user' => $request->user()?->only(['id', 'name', 'email', 'email_verified_at']),
             ],
             // Today's date based on the server (app timezone). Date inputs that only allow the present day use this.
             'today' => fn () => today()->toDateString(),
