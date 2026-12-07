@@ -86,7 +86,7 @@ export default function ContributionTypeIndex({ contributionTypes }: Props) {
                     columns={
                         [
                             { header: 'Name', cell: (type) => type.name },
-                            { header: 'Rates', cell: (type) => type.contribution_rates?.length ?? 0 },
+                            
                             {
                                 header: 'Actions',
                                 className: 'text-right',

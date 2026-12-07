@@ -284,7 +284,6 @@ class AttendanceService
         $attendance->delete();
     }
 
-
     public function restore(Attendance $attendance): void
     {
         $attendance->restore();
