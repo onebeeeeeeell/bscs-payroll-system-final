@@ -84,7 +84,7 @@ export default function PositionIndex({ positions }: Props) {
                     columns={
                         [
                             { header: 'Position', cell: (row) => row.title },
-                            { header: 'Employees', cell: (row) => row.employees_count },
+                            
                             {
                                 header: 'Actions',
                                 className: 'text-right',

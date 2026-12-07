@@ -84,7 +84,7 @@ export default function DepartmentIndex({ departments }: Props) {
                     columns={
                         [
                             { header: 'Department', cell: (row) => row.department_name },
-                            { header: 'Employees', cell: (row) => row.employees_count },
+                            
                             {
                                 header: 'Actions',
                                 className: 'text-right',

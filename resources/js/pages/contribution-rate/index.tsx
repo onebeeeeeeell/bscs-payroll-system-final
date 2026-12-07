@@ -88,18 +88,7 @@ export default function ContributionRateIndex({ contributionRates }: Props) {
                         [
                             { header: 'Type', cell: (rate) => rate.contribution_type?.name ?? '—' },
                             { header: 'Amount', cell: (rate) => formatCurrency(rate.rate) },
-                            {
-                                header: 'Status',
-                                cell: (rate) =>
-                                    rate.is_current ? (
-                                        <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-medium text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
-                                            Current
-                                        </span>
-                                    ) : (
-                                        <span className="text-muted-foreground text-xs">Superseded</span>
-                                    ),
-                            },
-                            { header: 'Used in payroll', cell: (rate) => (rate.deductions_count > 0 ? `${rate.deductions_count}×` : 'Not yet') },
+                            
                             {
                                 header: 'Actions',
                                 className: 'text-right',
