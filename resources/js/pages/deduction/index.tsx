@@ -98,8 +98,7 @@ export default function DeductionIndex({ deductions, departments, positions, fil
                 <div>
                     <h1 className="text-2xl font-semibold tracking-tight">Deductions</h1>
                     <p className="text-muted-foreground text-sm">
-                        Deductions of each employee. They are created automatically when a payroll is processed, so they cannot be edited or deleted,
-                        only archived. Use View to see all of their deductions.
+                        Deductions of each employee. 
                     </p>
                 </div>
 
