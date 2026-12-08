@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Requests\Deduction\DeductionEmployeeRecordsRequest;
 use App\Models\ContributionRate;
 use App\Models\Deduction;
 use App\Models\Department;
@@ -11,6 +12,7 @@ use App\Models\Position;
 use App\Models\User;
 use App\Services\DeductionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Validator;
 use Tests\TestCase;
 
 class DeductionEmployeeRecordsTest extends TestCase
@@ -178,7 +180,7 @@ class DeductionEmployeeRecordsTest extends TestCase
         $employee = Employee::factory()->create();
         $this->deductionFor($employee, 100);
 
-        foreach (['sss!', 'sss-1', "sss\n", '<b>sss</b>', '100%', str_repeat('a', 31)] as $search) {
+        foreach (['sss!', 'sss-1', '<b>sss</b>', '100%', str_repeat('a', 31)] as $search) {
             $this->get(route('deductions.employee-records', ['employee' => $employee->id, 'search' => $search]))
                 ->assertSessionHasErrors('search');
         }
@@ -187,6 +189,16 @@ class DeductionEmployeeRecordsTest extends TestCase
             ->assertSessionHasNoErrors();
         $this->get(route('deductions.employee-records', ['employee' => $employee->id, 'search' => ['sss']]))
             ->assertSessionHasErrors('search');
+    }
+
+    // Sa HTTP, tinatanggal ng TrimStrings ang trailing newline bago mag-validate,
+    // kaya ang rule mismo ang sinusubok dito.
+    public function test_employee_deductions_search_rule_rejects_a_trailing_newline(): void
+    {
+        $rules = (new DeductionEmployeeRecordsRequest)->rules();
+
+        $this->assertTrue(Validator::make(['search' => 'sss 1'], $rules)->passes());
+        $this->assertFalse(Validator::make(['search' => "sss\n"], $rules)->passes());
     }
 
     public function test_employee_deductions_page_with_no_deductions_shows_zero_totals(): void
@@ -241,6 +253,6 @@ class DeductionEmployeeRecordsTest extends TestCase
 
         $data = $service->employeeData($maria->id, ['search' => '<b>SSS</b>', 'date' => '2026-13-45']);
 
-        $this->assertSame(['date' => '', 'search' => 'SSS'], $data['filters']);
+        $this->assertSame(['search' => 'SSS', 'date' => ''], $data['filters']);
     }
 }
