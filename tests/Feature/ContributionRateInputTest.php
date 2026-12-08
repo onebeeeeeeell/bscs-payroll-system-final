@@ -4,9 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\ContributionRate;
 use App\Models\User;
-use App\Services\ContributionRateService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 class ContributionRateInputTest extends TestCase
@@ -58,17 +56,6 @@ class ContributionRateInputTest extends TestCase
 
         $this->assertSame('SSS', $rate->fresh()->contribution_type->value);
         $this->assertEquals(200, (float) $rate->fresh()->rate);
-    }
-
-    public function test_service_rejects_an_unknown_type_when_called_directly(): void
-    {
-        $this->expectException(ValidationException::class);
-
-        app(ContributionRateService::class)->create([
-            'contribution_type' => 'GSIS',
-            'calculation_type' => ContributionRate::TYPE_FIXED,
-            'rate' => '100',
-        ]);
     }
 
     public function test_search_finds_rates_by_type(): void

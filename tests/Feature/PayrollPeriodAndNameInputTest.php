@@ -18,6 +18,9 @@ class PayrollPeriodAndNameInputTest extends TestCase
     {
         parent::setUp();
 
+        // Fixed ang petsa sa gitna ng taon, para hindi lumampas sa current year ang test dates.
+        $this->travelTo(now()->setDate(now()->year, 6, 15));
+
         $this->actingAs(User::factory()->create());
     }
 
