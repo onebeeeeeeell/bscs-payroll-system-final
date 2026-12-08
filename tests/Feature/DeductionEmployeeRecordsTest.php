@@ -186,7 +186,7 @@ class DeductionEmployeeRecordsTest extends TestCase
     {
         $deduction = $this->deductionFor(Employee::factory()->create(), 100);
 
-        $this->delete("/deductions/{$deduction->id}")->assertStatus(405);
+        $this->delete("/deductions/{$deduction->id}")->assertNotFound();
         $this->post('/deductions')->assertStatus(405);
         $this->assertDatabaseCount('deductions', 1);
     }
