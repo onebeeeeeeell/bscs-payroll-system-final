@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\ContributionRate;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 class ContributionRateInputTest extends TestCase
@@ -18,15 +19,14 @@ class ContributionRateInputTest extends TestCase
             ->assertNotFound();
     }
 
-    public function test_create_page_lists_the_fixed_contribution_types(): void
+    public function test_create_page_no_longer_exists(): void
     {
+        $this->assertFalse(Route::has('contribution_rates.create'));
+
+        // No create route exists, so GET only matches the update/destroy URL pattern
         $this->actingAs(User::factory()->create())
-            ->get(route('contribution_rates.create'))
-            ->assertOk()
-            ->assertInertia(fn ($page) => $page
-                ->component('contribution-rate/create')
-                ->where('contributionTypes', ['SSS', 'PhilHealth', 'Pag-IBIG'])
-            );
+            ->get('/contribution_rates/create')
+            ->assertStatus(405);
     }
 
     public function test_type_must_be_one_of_the_fixed_types(): void

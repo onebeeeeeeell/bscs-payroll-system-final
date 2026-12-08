@@ -23,13 +23,6 @@ class ContributionRateController extends Controller
         ]);
     }
 
-    public function create(): Response
-    {
-        return Inertia::render('contribution-rate/create', [
-            'contributionTypes' => $this->contributionRateService->typeOptions(),
-        ]);
-    }
-
     public function store(ContributionRateRequest $request): RedirectResponse
     {
         $this->contributionRateService->create($request->validated());

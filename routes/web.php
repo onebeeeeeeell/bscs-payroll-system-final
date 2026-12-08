@@ -80,7 +80,7 @@ Route::middleware(['auth'])->group(function () {
         ->name('reviews.restore');
 
 
-    Route::resource('contribution_rates', ContributionRateController::class);
+    Route::resource('contribution_rates', ContributionRateController::class)->except(['create', 'show']);
     Route::resource('departments', DepartmentController::class);
     Route::resource('positions', PositionController::class);
     // Dapat nasa taas ng payrolls resource para hindi mapagkamalang payrolls/{payroll}
