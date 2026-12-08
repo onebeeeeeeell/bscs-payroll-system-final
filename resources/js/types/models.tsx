@@ -119,6 +119,14 @@ export interface Deduction {
     contribution_rate?: ContributionRate;
     created_at: string;
 }
+// one row of the deductions list: the totals of one employee (grouped query, no deduction id)
+export interface DeductionEmployeeSummary {
+    employee_id: number;
+    deductions_count: number;
+    total_amount: string;
+    last_processed: string;
+    employee?: Employee;
+}
 
 export type PayrollRowStatus = 'ready' | 'no_attendance' | 'open_time_out' | 'deductions_exceed_gross' | 'gross_pay_exceeds_limit';
 

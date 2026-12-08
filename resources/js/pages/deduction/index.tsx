@@ -1,33 +1,57 @@
 import { DataTable, type DataTableColumn } from '@/components/data-table';
+import { DateFilter, FilterSelect, cleanFilters } from '@/components/list-filters';
+import { Button } from '@/components/ui/button';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import AppLayout from '@/layouts/app-layout';
-import type { Deduction, PaginatedData } from '@/types/models';
+import type { DeductionEmployeeSummary, Department, PaginatedData, Position } from '@/types/models';
 import { Head, Link, router } from '@inertiajs/react';
+import { MoreHorizontal } from 'lucide-react';
+
+type Filters = {
+    search: string;
+    date: string;
+    department_id: string;
+    position_id: string;
+};
 
 type Props = {
-    deductions: PaginatedData<Deduction>;
-    filters: {
-        search: string;
-    };
+    deductions: PaginatedData<DeductionEmployeeSummary>;
+    departments: Pick<Department, 'id' | 'department_name'>[];
+    positions: Pick<Position, 'id' | 'title'>[];
+    filters: Filters;
+    dateBounds: { min: string; max: string };
 };
 
 function formatCurrency(value: string): string {
     return Number(value).toLocaleString('en-PH', { style: 'currency', currency: 'PHP' });
 }
 
-function employeeName(deduction: Deduction): string {
-    const employee = deduction.payroll?.employee;
-
-    return [employee?.first_name, employee?.last_name, employee?.suffix].filter(Boolean).join(' ') || '—';
+function formatDate(value: string): string {
+    return new Date(`${value.slice(0, 10)}T00:00:00`).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
 }
 
-export default function DeductionIndex({ deductions, filters }: Props) {
-    // Server search: bumabalik sa page 1 at ang deductions lang ang nire-reload
-    function search(term: string) {
-        router.get(route('deductions.index'), term ? { search: term } : {}, {
+function employeeName(summary: DeductionEmployeeSummary): string {
+    const employee = summary.employee;
+
+    return employee ? [employee.first_name, employee.last_name, employee.suffix].filter(Boolean).join(' ') : `Employee #${summary.employee_id}`;
+}
+
+export default function DeductionIndex({ deductions, departments, positions, filters, dateBounds }: Props) {
+    // Every filter change goes back to the server (page 1); only the deductions are reloaded
+    function applyFilters(next: Partial<Filters>) {
+        router.get(route('deductions.index'), cleanFilters({ ...filters, ...next }), {
             preserveScroll: true,
             preserveState: true,
             replace: true,
             only: ['deductions', 'filters'],
+        });
+    }
+
+    // View opens all the deductions of that employee, keeping the date filter
+    function deductionsUrl(summary: DeductionEmployeeSummary): string {
+        return route('deductions.employee-records', {
+            employee: summary.employee_id,
+            ...(filters.date !== '' && { date: filters.date }),
         });
     }
 
@@ -38,42 +62,84 @@ export default function DeductionIndex({ deductions, filters }: Props) {
                 <div>
                     <h1 className="text-2xl font-semibold tracking-tight">Deductions</h1>
                     <p className="text-muted-foreground text-sm">
-                        Contribution deductions applied to each payroll. These are created automatically when a payroll is processed, so they are view-only.
+                        Deductions of each employee. They are created automatically when a payroll is processed, so they are view-only. Use View to
+                        see all of their deductions.
                     </p>
                 </div>
 
                 <DataTable
                     data={deductions.data}
-                    onSearch={search}
+                    onSearch={(term) => applyFilters({ search: term })}
                     initialSearch={filters.search}
-                    getRowId={(deduction) => deduction.id}
+                    toolbar={
+                        <div className="flex w-full flex-wrap gap-2">
+                            <DateFilter
+                                label="Filter by date processed"
+                                min={dateBounds.min}
+                                max={dateBounds.max}
+                                value={filters.date}
+                                onChange={(value) => applyFilters({ date: value })}
+                            />
+                            <FilterSelect
+                                label="Filter by department"
+                                value={filters.department_id}
+                                onChange={(value) => applyFilters({ department_id: value })}
+                                className="min-w-36"
+                            >
+                                <option value="">All departments</option>
+                                {departments.map((department) => (
+                                    <option key={department.id} value={department.id}>
+                                        {department.department_name}
+                                    </option>
+                                ))}
+                            </FilterSelect>
+                            <FilterSelect
+                                label="Filter by position"
+                                value={filters.position_id}
+                                onChange={(value) => applyFilters({ position_id: value })}
+                                className="min-w-36"
+                            >
+                                <option value="">All positions</option>
+                                {positions.map((position) => (
+                                    <option key={position.id} value={position.id}>
+                                        {position.title}
+                                    </option>
+                                ))}
+                            </FilterSelect>
+                        </div>
+                    }
+                    getRowId={(summary) => summary.employee_id}
                     getSearchValue={employeeName}
-                    searchPlaceholder="Search by employee..."
+                    searchPlaceholder="Search employee..."
                     maxSearchLength={30}
                     lettersOnly
                     emptyMessage="No deductions found."
                     columns={
                         [
                             { header: 'Employee', cell: employeeName },
+                            { header: 'Deductions', className: 'text-right', cell: (summary) => summary.deductions_count.toLocaleString() },
+                            { header: 'Total deducted', className: 'text-right', cell: (summary) => formatCurrency(summary.total_amount) },
+                            { header: 'Last processed', cell: (summary) => formatDate(summary.last_processed) },
                             {
-                                header: 'Pay period',
-                                cell: (deduction) =>
-                                    deduction.payroll?.payroll_period
-                                        ? `${deduction.payroll.payroll_period.start_date.slice(0, 10)} – ${deduction.payroll.payroll_period.end_date.slice(0, 10)}`
-                                        : '—',
-                            },
-                            { header: 'Contribution', cell: (deduction) => deduction.contribution_rate?.contribution_type ?? '—' },
-                            { header: 'Amount', cell: (deduction) => formatCurrency(deduction.amount) },
-                            {
-                                header: 'Payroll',
+                                header: 'Actions',
                                 className: 'text-right',
-                                cell: (deduction) => (
-                                    <Link href={route('payrolls.show', deduction.payroll_id)} className="text-emerald-700 underline dark:text-emerald-400">
-                                        View
-                                    </Link>
+                                cell: (summary) => (
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <Button variant="ghost" size="icon" aria-label={`Actions for ${employeeName(summary)}`}>
+                                                <MoreHorizontal className="size-4" />
+                                            </Button>
+                                        </DropdownMenuTrigger>
+
+                                        <DropdownMenuContent align="end">
+                                            <DropdownMenuItem asChild>
+                                                <Link href={deductionsUrl(summary)}>View</Link>
+                                            </DropdownMenuItem>
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
                                 ),
                             },
-                        ] satisfies DataTableColumn<Deduction>[]
+                        ] satisfies DataTableColumn<DeductionEmployeeSummary>[]
                     }
                 />
 
