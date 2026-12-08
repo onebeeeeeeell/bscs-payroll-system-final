@@ -35,7 +35,7 @@ class EmployeeService
     ];
 
     // Free text lang ang nililinis dito. Ang status at government IDs ay
-    // validated na sa EmployeeRequest (exists / digits), kaya wala nang gagawin.
+    // validated na sa EmployeeRequest (exists / regex), kaya wala nang gagawin.
     private const SANITIZED_TEXT_FIELDS = [
         'first_name',
         'last_name',
@@ -126,8 +126,7 @@ class EmployeeService
 
     /*
      * LABEL: Create employee
-     * Purpose: I-sanitize muna ang fields, tapos insert sa loob ng
-     * transaction (atomic: kapag may pumalpak, rollback).
+     * Purpose: I-sanitize muna ang fields, tapos insert.
      */
     public function create(array $data): Employee
     {
@@ -138,8 +137,8 @@ class EmployeeService
 
     /*
      * LABEL: Update employee
-     * Purpose: Same sa create: sanitize muna, tapos update sa loob ng
-     * transaction. Ibinabalik ang updated na $employee.
+     * Purpose: Same sa create: sanitize muna, tapos update.
+     * Ibinabalik ang updated na $employee.
      */
     public function update(Employee $employee, array $data): Employee
     {

@@ -95,7 +95,7 @@ export default function ShowPayroll({ payroll }: Props) {
                             ) : (
                                 deductions.map((deduction) => (
                                     <TableRow key={deduction.id}>
-                                        <TableCell>{deduction.contribution_rate?.contribution_type?.name ?? `Rate #${deduction.contribution_rate_id}`}</TableCell>
+                                        <TableCell>{deduction.contribution_rate?.contribution_type ?? `Rate #${deduction.contribution_rate_id}`}</TableCell>
                                         <TableCell className="text-right">{formatCurrency(deduction.amount)}</TableCell>
                                     </TableRow>
                                 ))

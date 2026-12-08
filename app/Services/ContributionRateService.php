@@ -66,8 +66,6 @@ class ContributionRateService
 
     public function create(array $data): ContributionRate
     {
-        $this->assertKnownType($data['contribution_type'] ?? null);
-
         $data = $this->normalizeAmounts(Arr::only($data, self::CREATE_FIELDS), ['rate']);
 
         return ContributionRate::create($data);
@@ -97,16 +95,6 @@ class ContributionRateService
         });
     }
 
-
-    // Bantay kapag direktang tinawag ang service: Rule::enum na ang humaharang sa HTTP.
-    private function assertKnownType(mixed $type): void
-    {
-        if (! is_string($type) || ContributionType::tryFrom($type) === null) {
-            throw ValidationException::withMessages([
-                'contribution_type' => 'Select SSS, PhilHealth, or Pag-IBIG.',
-            ]);
-        }
-    }
 
     /*
      * LABEL: Used-rate guard
