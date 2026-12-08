@@ -9,13 +9,12 @@ import { Link, useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 
 type Props = {
-    // create mode: contributionTypes. edit mode: contributionRate (+ locked kung nagamit na)
+    // create mode: contributionTypes. edit mode: contributionRate
     contributionTypes?: ContributionType[];
     contributionRate?: ContributionRate;
-    locked?: boolean;
 };
 
-export default function RateForm({ contributionTypes = [], contributionRate, locked = false }: Props) {
+export default function RateForm({ contributionTypes = [], contributionRate }: Props) {
     const isEdit = contributionRate !== undefined;
 
     const form = useForm({
@@ -28,8 +27,6 @@ export default function RateForm({ contributionTypes = [], contributionRate, loc
 
     function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-
-        if (locked) return;
 
         if (isEdit) {
             // Calculation type at rate lang ang binabago sa edit; hindi na ipinapadala ang contribution type
@@ -46,12 +43,6 @@ export default function RateForm({ contributionTypes = [], contributionRate, loc
             onSubmit={submit}
             className="space-y-6 rounded-2xl border border-emerald-800/10 bg-white p-5 shadow-sm sm:p-6 dark:border-emerald-400/15 dark:bg-[#07130f]"
         >
-            {locked && (
-                <div role="alert" className="rounded-lg border border-amber-600/25 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
-                    This rate was already used in payroll, so it can&apos;t be changed. To use a different amount, add a new rate for the same type.
-                </div>
-            )}
-
             <div className="grid min-w-0 gap-5 sm:grid-cols-2">
                 <div className="space-y-2">
                     <Label htmlFor="contribution_type">Contribution type</Label>
@@ -83,7 +74,7 @@ export default function RateForm({ contributionTypes = [], contributionRate, loc
                     <Select
                         value={form.data.calculation_type}
                         onValueChange={(value) => form.setData('calculation_type', value as 'fixed' | 'percent')}
-                        disabled={form.processing || locked}
+                        disabled={form.processing}
                     >
                         <SelectTrigger id="calculation_type" aria-invalid={Boolean(form.errors.calculation_type)}>
                             <SelectValue />
@@ -107,7 +98,7 @@ export default function RateForm({ contributionTypes = [], contributionRate, loc
                         value={form.data.rate}
                         onChange={(event) => form.setData('rate', sanitizeAmount(event.target.value))}
                         required
-                        disabled={form.processing || locked}
+                        disabled={form.processing}
                         aria-invalid={Boolean(form.errors.rate)}
                     />
                     <p className="text-muted-foreground text-xs">
@@ -115,6 +106,7 @@ export default function RateForm({ contributionTypes = [], contributionRate, loc
                         {isPercent
                             ? "Deducted as this percentage of each employee's gross pay for the period (max 100). The newest rate of each type is the one used."
                             : "A flat amount deducted from every employee's pay (max 30,000). The newest rate of each type is the one used."}
+                        {isEdit && ' Deductions already processed keep their saved amounts.'}
                     </p>
                     <InputError message={form.errors.rate} />
                 </div>
@@ -133,7 +125,7 @@ export default function RateForm({ contributionTypes = [], contributionRate, loc
                 <Button
                     className="bg-emerald-700 text-white hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500"
                     type="submit"
-                    disabled={form.processing || locked}
+                    disabled={form.processing}
                 >
                     {form.processing ? 'Saving...' : isEdit ? 'Update rate' : 'Add rate'}
                 </Button>

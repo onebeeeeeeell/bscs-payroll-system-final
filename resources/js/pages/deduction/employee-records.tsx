@@ -1,5 +1,5 @@
 import { DataTable, type DataTableColumn } from '@/components/data-table';
-import { DateFilter, cleanFilters } from '@/components/list-filters';
+import { ArchiveStatusFilter, DateFilter, cleanFilters } from '@/components/list-filters';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import AppLayout from '@/layouts/app-layout';
@@ -9,6 +9,7 @@ import { MoreHorizontal } from 'lucide-react';
 
 type Filters = {
     search: string;
+    status: 'active' | 'archived';
     date: string;
 };
 
@@ -65,6 +66,7 @@ function StatCard({ label, value, hint }: { label: string; value: string; hint: 
 }
 
 export default function DeductionEmployeeRecords({ employee, deductions, stats, filters, dateBounds }: Props) {
+    const isArchivedView = filters.status === 'archived';
     const employeeName = [employee.first_name, employee.last_name, employee.suffix].filter(Boolean).join(' ');
 
     // Every filter change goes back to the server (page 1); only the deductions are reloaded
@@ -84,7 +86,9 @@ export default function DeductionEmployeeRecords({ employee, deductions, stats, 
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                     <div>
                         <h1 className="text-2xl font-semibold tracking-tight">{employeeName}</h1>
-                        <p className="text-muted-foreground text-sm">Deductions of this employee. They are view-only.</p>
+                        <p className="text-muted-foreground text-sm">
+                            Deductions of this employee. Archive or restore them from the Deductions list.
+                        </p>
                     </div>
                     <Button variant="outline" asChild>
                         <Link href={route('deductions.index')}>Back to Deductions</Link>
@@ -113,7 +117,11 @@ export default function DeductionEmployeeRecords({ employee, deductions, stats, 
                 <div className="grid gap-4 sm:grid-cols-3">
                     <StatCard label="Deductions" value={stats.deductions.toLocaleString()} hint="Matching the filter" />
                     <StatCard label="Total deducted" value={peso(stats.total_amount)} hint="Total of the deductions" />
-                    <StatCard label="Last processed" value={stats.last_processed ? formatDate(stats.last_processed) : '—'} hint="Most recent deduction" />
+                    <StatCard
+                        label="Last processed"
+                        value={stats.last_processed ? formatDate(stats.last_processed) : '—'}
+                        hint="Most recent deduction"
+                    />
                 </div>
 
                 <DataTable
@@ -124,7 +132,7 @@ export default function DeductionEmployeeRecords({ employee, deductions, stats, 
                     searchPlaceholder="Search contribution..."
                     maxSearchLength={30}
                     blockedSearchChars={BLOCKED_SEARCH_CHARS}
-                    emptyMessage="No deductions yet."
+                    emptyMessage={isArchivedView ? 'No archived deductions for this employee.' : 'No deductions yet.'}
                     toolbar={
                         <div className="flex w-full flex-wrap gap-2">
                             <DateFilter
@@ -133,6 +141,11 @@ export default function DeductionEmployeeRecords({ employee, deductions, stats, 
                                 max={dateBounds.max}
                                 value={filters.date}
                                 onChange={(value) => applyFilters({ date: value })}
+                            />
+                            <ArchiveStatusFilter
+                                label="Filter by archive status"
+                                value={filters.status}
+                                onChange={(value) => applyFilters({ status: value })}
                             />
                         </div>
                     }

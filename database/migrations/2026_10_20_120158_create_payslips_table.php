@@ -16,6 +16,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('payroll_id')->unique()->constrained('payrolls')->cascadeOnDelete();
             $table->timestamp('date_generated');
+            $table->softDeletes();
             $table->timestamps();
         });
     }

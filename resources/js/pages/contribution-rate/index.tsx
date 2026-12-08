@@ -19,6 +19,11 @@ function formatCurrency(value: string): string {
     return Number(value).toLocaleString('en-PH', { style: 'currency', currency: 'PHP' });
 }
 
+// Percent rates are shown as "5%" (not as pesos)
+function formatRate(rate: ContributionRate): string {
+    return rate.calculation_type === 'percent' ? `${Number(rate.rate)}%` : formatCurrency(rate.rate);
+}
+
 export default function ContributionRateIndex({ contributionRates }: Props) {
     const { flash } = usePage<SharedData>().props;
     const { url } = usePage();
@@ -57,7 +62,6 @@ export default function ContributionRateIndex({ contributionRates }: Props) {
                         <h1 className="text-2xl font-semibold tracking-tight">Contribution rates</h1>
                         <p className="text-muted-foreground text-sm">The current rate of each type is deducted from every employee&apos;s pay.</p>
                     </div>
-                    
                 </div>
 
                 {flash.success && (
@@ -82,8 +86,8 @@ export default function ContributionRateIndex({ contributionRates }: Props) {
                     columns={
                         [
                             { header: 'Type', cell: (rate) => rate.contribution_type },
-                            { header: 'Amount', cell: (rate) => formatCurrency(rate.rate) },
-                            
+                            { header: 'Rate', cell: formatRate },
+
                             {
                                 header: 'Actions',
                                 className: 'text-right',
@@ -97,7 +101,7 @@ export default function ContributionRateIndex({ contributionRates }: Props) {
 
                                         <DropdownMenuContent align="end">
                                             <DropdownMenuItem asChild>
-                                                <Link href={route('contribution_rates.edit', rate.id)}>{rate.deductions_count > 0 ? 'View' : 'Edit'}</Link>
+                                                <Link href={route('contribution_rates.edit', rate.id)}>Edit</Link>
                                             </DropdownMenuItem>
 
                                             {/* Cascade ang FK papunta sa deductions, kaya hindi pwedeng burahin ang nagamit na */}
@@ -152,7 +156,7 @@ export default function ContributionRateIndex({ contributionRates }: Props) {
                         <DialogTitle>Delete contribution rate?</DialogTitle>
                         <DialogDescription>
                             {deleteCandidate
-                                ? `This ${formatCurrency(deleteCandidate.rate)} ${deleteCandidate.contribution_type} rate will be permanently deleted. If an older rate exists for this type, it becomes the current one.`
+                                ? `This ${formatRate(deleteCandidate)} ${deleteCandidate.contribution_type} rate will be permanently deleted. If an older rate exists for this type, it becomes the current one.`
                                 : ''}
                         </DialogDescription>
                         <DialogFooter>

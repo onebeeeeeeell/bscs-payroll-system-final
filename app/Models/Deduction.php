@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Archivable;
 use App\Models\Concerns\FiltersListsByEmployeeAndDay;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
@@ -17,27 +18,29 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Deduction extends Model
 {
-    use HasFactory, FiltersListsByEmployeeAndDay;
+    use HasFactory, Archivable, FiltersListsByEmployeeAndDay;
 
     /*
      * LABEL: Filters scope
-     * Purpose: date (eksaktong araw ng created_at; kasabay ito ng date_processed
-     * ng payroll kasi sabay silang ginagawa ng PayrollProcessingService), at
-     * search / department / position sa employee ng payroll.
+     * Purpose: status ('active' / 'archived'), date (eksaktong araw ng
+     * created_at; kasabay ito ng date_processed ng payroll kasi sabay silang
+     * ginagawa ng PayrollProcessingService), at search / department / position
+     * sa employee ng payroll.
      *
      * @param array<string, mixed> $filters
      */
     public function scopeForFilters(Builder $query, array $filters): void
     {
         $query
+            ->withArchiveStatus($filters['status'] ?? null)
             ->onDay('deductions.created_at', $filters['date'] ?? null)
             ->forEmployeeFilters('payroll.employee', $filters);
     }
 
     /*
      * LABEL: Date bounds scope
-     * Purpose: Pinakauna at pinakahuling created_at, para sa year range ng
-     * date filter. ISANG query lang.
+     * Purpose: Pinakauna at pinakahuling created_at (kasama ang archived), para
+     * sa year range ng date filter. ISANG query lang.
      */
     public function scopeDateBounds(Builder $query): void
     {
@@ -135,15 +138,17 @@ class Deduction extends Model
 
     /*
      * LABEL: Employee deductions filters scope
-     * Purpose: Filter ng employee deductions page: search (uri ng contribution)
-     * at date. Walang department/position kasi isang employee lang ang tinitingnan.
+     * Purpose: Filter ng employee deductions page: status (active/archived),
+     * search (uri ng contribution) at date. Walang department/position kasi
+     * isang employee lang ang tinitingnan.
      *
-     * @param array{search?: string|null, date?: string|null} $filters
+     * @param array{status?: 'active'|'archived'|null, search?: string|null, date?: string|null} $filters
      */
     public function scopeForEmployeeRecords(Builder $query, int $employeeId, array $filters): void
     {
         $query
             ->forEmployee($employeeId)
+            ->withArchiveStatus($filters['status'] ?? null)
             ->matchingContribution($filters['search'] ?? null)
             ->onDay('deductions.created_at', $filters['date'] ?? null);
     }

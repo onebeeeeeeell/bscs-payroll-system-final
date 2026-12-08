@@ -61,7 +61,7 @@ class ServiceInputSanitizationTest extends TestCase
         $this->assertSame('1.00', $attendance->overtime_hours);
     }
 
-    public function test_contribution_rate_edit_page_loads_type_and_usage_from_service_data(): void
+    public function test_contribution_rate_edit_page_loads_the_rate(): void
     {
         $this->actingAs(User::factory()->create());
         $rate = ContributionRate::factory()->create(['contribution_type' => 'SSS']);
@@ -72,7 +72,6 @@ class ServiceInputSanitizationTest extends TestCase
                 ->component('contribution-rate/edit')
                 ->where('contributionRate.id', $rate->id)
                 ->where('contributionRate.contribution_type', 'SSS')
-                ->where('locked', false)
             );
     }
 

@@ -37,22 +37,6 @@ class ContributionRateService
             ->withQueryString();
     }
 
-    /**
-     * @return array{contributionRate: ContributionRate, locked: bool}
-     */
-    public function editData(int $contributionRateId): array
-    {
-        $contributionRate = ContributionRate::query()
-            ->forEdit()
-            ->findOrFail($contributionRateId);
-
-        return [
-            'contributionRate' => $contributionRate,
-            'locked' => $contributionRate->isUsed(),
-        ];
-    }
-
-
     /*
      * LABEL: Type options
      * Purpose: Fixed ang listahan (enum), kaya walang query.
@@ -72,24 +56,27 @@ class ContributionRateService
     }
 
 
+    /*
+     * LABEL: Update rate
+     * Purpose: Pwedeng i-edit ang rate kahit nagamit na sa payroll: ang amount ng
+     * bawat deduction ay naka-save na sa deductions table, kaya hindi nagbabago
+     * ang lumang payroll. Ang bagong halaga ay gagamitin sa susunod na payroll
+     * (kung ito ang pinakabagong rate ng type).
+     */
     public function update(ContributionRate $contributionRate, array $data): ContributionRate
     {
         $data = $this->normalizeAmounts(Arr::only($data, self::UPDATE_FIELDS), ['rate']);
 
-        return DB::transaction(function () use ($contributionRate, $data) {
-            $this->assertUnused($contributionRate, 'rate');
+        $contributionRate->update($data);
 
-            $contributionRate->update($data);
-
-            return $contributionRate;
-        });
+        return $contributionRate;
     }
 
 
     public function delete(ContributionRate $contributionRate): void
     {
         DB::transaction(function () use ($contributionRate) {
-            $this->assertUnused($contributionRate, 'rate');
+            $this->assertDeletable($contributionRate);
 
             $contributionRate->delete();
         });
@@ -97,17 +84,16 @@ class ContributionRateService
 
 
     /*
-     * LABEL: Used-rate guard
-     * Purpose: Ang rate na may deductions na (ginamit na sa payroll) ay hindi na
-     * binabago o binubura: ang pagbura ay mag-cascade sa deductions ng lumang
-     * payrolls. Para magpalit ng halaga, mag-add ng BAGONG rate para sa type;
-     * ang pinakabagong rate ang ginagamit sa susunod na payroll.
+     * LABEL: Delete guard
+     * Purpose: Ang rate na may deductions na (ginamit na sa payroll) ay hindi
+     * binubura: ang pagbura ay mag-cascade sa deductions ng lumang payrolls.
+     * Edit lang ang pwede sa nagamit na rate.
      */
-    private function assertUnused(ContributionRate $contributionRate, string $errorKey): void
+    private function assertDeletable(ContributionRate $contributionRate): void
     {
         if ($contributionRate->deductions()->lockForUpdate()->exists()) {
             throw ValidationException::withMessages([
-                $errorKey => 'This rate was already used in payroll. Add a new rate instead of changing it.',
+                'rate' => 'This rate was already used in payroll, so it can\'t be deleted. You can still edit it.',
             ]);
         }
     }

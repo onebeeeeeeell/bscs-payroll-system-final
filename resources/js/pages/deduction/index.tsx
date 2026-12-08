@@ -1,14 +1,18 @@
 import { DataTable, type DataTableColumn } from '@/components/data-table';
-import { DateFilter, FilterSelect, cleanFilters } from '@/components/list-filters';
+import { ArchiveStatusFilter, DateFilter, FilterSelect, cleanFilters } from '@/components/list-filters';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import AppLayout from '@/layouts/app-layout';
+import type { SharedData } from '@/types';
 import type { DeductionEmployeeSummary, Department, PaginatedData, Position } from '@/types/models';
-import { Head, Link, router } from '@inertiajs/react';
-import { MoreHorizontal } from 'lucide-react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import { Archive, MoreHorizontal, RotateCcw } from 'lucide-react';
+import { useState } from 'react';
 
 type Filters = {
     search: string;
+    status: 'active' | 'archived';
     date: string;
     department_id: string;
     position_id: string;
@@ -37,6 +41,13 @@ function employeeName(summary: DeductionEmployeeSummary): string {
 }
 
 export default function DeductionIndex({ deductions, departments, positions, filters, dateBounds }: Props) {
+    const { flash } = usePage<SharedData>().props;
+    const [archiveCandidate, setArchiveCandidate] = useState<DeductionEmployeeSummary | null>(null);
+    const [isArchiving, setIsArchiving] = useState(false);
+    const [restoringId, setRestoringId] = useState<number | null>(null);
+    const [actionError, setActionError] = useState('');
+    const isArchivedView = filters.status === 'archived';
+
     // Every filter change goes back to the server (page 1); only the deductions are reloaded
     function applyFilters(next: Partial<Filters>) {
         router.get(route('deductions.index'), cleanFilters({ ...filters, ...next }), {
@@ -47,10 +58,35 @@ export default function DeductionIndex({ deductions, departments, positions, fil
         });
     }
 
-    // View opens all the deductions of that employee, keeping the date filter
+    // Archive / Restore apply to the deductions of that employee that match the date filter
+    function archiveDeductions() {
+        if (!archiveCandidate) return;
+
+        setIsArchiving(true);
+        router.delete(route('deductions.employee-records.archive', archiveCandidate.employee_id), {
+            data: filters.date !== '' ? { date: filters.date } : {},
+            preserveScroll: true,
+            onSuccess: () => setArchiveCandidate(null),
+            onFinish: () => setIsArchiving(false),
+        });
+    }
+
+    function restoreDeductions(summary: DeductionEmployeeSummary) {
+        setRestoringId(summary.employee_id);
+        setActionError('');
+
+        router.patch(route('deductions.employee-records.restore', summary.employee_id), filters.date !== '' ? { date: filters.date } : {}, {
+            preserveScroll: true,
+            onError: (errors) => setActionError(Object.values(errors)[0] ?? 'Could not restore the deductions.'),
+            onFinish: () => setRestoringId(null),
+        });
+    }
+
+    // View opens all the deductions of that employee, keeping the status and date filters
     function deductionsUrl(summary: DeductionEmployeeSummary): string {
         return route('deductions.employee-records', {
             employee: summary.employee_id,
+            ...(filters.status !== 'active' && { status: filters.status }),
             ...(filters.date !== '' && { date: filters.date }),
         });
     }
@@ -62,10 +98,28 @@ export default function DeductionIndex({ deductions, departments, positions, fil
                 <div>
                     <h1 className="text-2xl font-semibold tracking-tight">Deductions</h1>
                     <p className="text-muted-foreground text-sm">
-                        Deductions of each employee. They are created automatically when a payroll is processed, so they are view-only. Use View to
-                        see all of their deductions.
+                        Deductions of each employee. They are created automatically when a payroll is processed, so they cannot be edited or deleted,
+                        only archived. Use View to see all of their deductions.
                     </p>
                 </div>
+
+                {flash.success && (
+                    <div
+                        role="status"
+                        className="rounded-lg border border-emerald-700/20 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-400/20 dark:bg-emerald-950/30 dark:text-emerald-200"
+                    >
+                        {flash.success}
+                    </div>
+                )}
+
+                {actionError && (
+                    <div
+                        role="alert"
+                        className="rounded-lg border border-red-600/30 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-400/30 dark:bg-red-950/30 dark:text-red-200"
+                    >
+                        {actionError}
+                    </div>
+                )}
 
                 <DataTable
                     data={deductions.data}
@@ -106,6 +160,11 @@ export default function DeductionIndex({ deductions, departments, positions, fil
                                     </option>
                                 ))}
                             </FilterSelect>
+                            <ArchiveStatusFilter
+                                label="Filter by archive status"
+                                value={filters.status}
+                                onChange={(value) => applyFilters({ status: value })}
+                            />
                         </div>
                     }
                     getRowId={(summary) => summary.employee_id}
@@ -113,7 +172,7 @@ export default function DeductionIndex({ deductions, departments, positions, fil
                     searchPlaceholder="Search employee..."
                     maxSearchLength={30}
                     lettersOnly
-                    emptyMessage="No deductions found."
+                    emptyMessage={isArchivedView ? 'No archived deductions.' : 'No deductions found.'}
                     columns={
                         [
                             { header: 'Employee', cell: employeeName },
@@ -135,6 +194,24 @@ export default function DeductionIndex({ deductions, departments, positions, fil
                                             <DropdownMenuItem asChild>
                                                 <Link href={deductionsUrl(summary)}>View</Link>
                                             </DropdownMenuItem>
+
+                                            {isArchivedView ? (
+                                                <DropdownMenuItem
+                                                    disabled={restoringId === summary.employee_id}
+                                                    onSelect={() => restoreDeductions(summary)}
+                                                >
+                                                    <RotateCcw aria-hidden="true" />
+                                                    {restoringId === summary.employee_id ? 'Restoring...' : 'Restore'}
+                                                </DropdownMenuItem>
+                                            ) : (
+                                                <DropdownMenuItem
+                                                    className="text-destructive focus:text-destructive"
+                                                    onSelect={() => setArchiveCandidate(summary)}
+                                                >
+                                                    <Archive aria-hidden="true" />
+                                                    Archive
+                                                </DropdownMenuItem>
+                                            )}
                                         </DropdownMenuContent>
                                     </DropdownMenu>
                                 ),
@@ -166,6 +243,30 @@ export default function DeductionIndex({ deductions, departments, positions, fil
                         );
                     })}
                 </nav>
+
+                <Dialog
+                    open={archiveCandidate !== null}
+                    onOpenChange={(open) => {
+                        if (!open && !isArchiving) setArchiveCandidate(null);
+                    }}
+                >
+                    <DialogContent>
+                        <DialogTitle>Archive deductions?</DialogTitle>
+                        <DialogDescription>
+                            {archiveCandidate
+                                ? `${archiveCandidate.deductions_count.toLocaleString()} ${archiveCandidate.deductions_count === 1 ? 'deduction' : 'deductions'} of ${employeeName(archiveCandidate)}${filters.date ? ` processed on ${formatDate(filters.date)}` : ''} will be moved to the archive. The payrolls are not affected, and you can restore the deductions anytime.`
+                                : ''}
+                        </DialogDescription>
+                        <DialogFooter>
+                            <Button variant="outline" disabled={isArchiving} onClick={() => setArchiveCandidate(null)}>
+                                Cancel
+                            </Button>
+                            <Button variant="destructive" disabled={isArchiving} onClick={archiveDeductions}>
+                                {isArchiving ? 'Archiving...' : 'Archive deductions'}
+                            </Button>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
             </div>
         </AppLayout>
     );

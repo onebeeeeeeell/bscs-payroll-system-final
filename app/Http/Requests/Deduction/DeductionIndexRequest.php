@@ -10,6 +10,7 @@ class DeductionIndexRequest extends ListFiltersRequest
     {
         return [
             'search' => $this->searchRules(),
+            'status' => ['nullable', 'in:active,archived'],
             'date' => ['nullable', 'date_format:Y-m-d'],
             'department_id' => ['nullable', 'integer', 'exists:departments,id'],
             'position_id' => ['nullable', 'integer', 'exists:positions,id'],
@@ -20,6 +21,7 @@ class DeductionIndexRequest extends ListFiltersRequest
     {
         return [
             'search' => '',
+            'status' => 'active',
             'date' => '',
             'department_id' => '',
             'position_id' => '',

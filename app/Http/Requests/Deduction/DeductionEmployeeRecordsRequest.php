@@ -10,6 +10,7 @@ class DeductionEmployeeRecordsRequest extends ListFiltersRequest
     {
         return [
             'search' => $this->alphanumericSearchRules(),
+            'status' => ['nullable', 'in:active,archived'],
             'date' => ['nullable', 'date_format:Y-m-d'],
         ];
     }
@@ -18,6 +19,7 @@ class DeductionEmployeeRecordsRequest extends ListFiltersRequest
     {
         return [
             'search' => '',
+            'status' => 'active',
             'date' => '',
         ];
     }

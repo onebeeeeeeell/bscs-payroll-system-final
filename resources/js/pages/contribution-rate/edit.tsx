@@ -5,10 +5,9 @@ import RateForm from './rate-form';
 
 type Props = {
     contributionRate: ContributionRate;
-    locked: boolean;
 };
 
-export default function EditContributionRate({ contributionRate, locked }: Props) {
+export default function EditContributionRate({ contributionRate }: Props) {
     return (
         <AppLayout>
             <Head title="Edit Contribution Rate" />
@@ -18,7 +17,7 @@ export default function EditContributionRate({ contributionRate, locked }: Props
                     <h1 className="text-2xl font-semibold tracking-tight">Edit contribution rate</h1>
                 </div>
 
-                <RateForm contributionRate={contributionRate} locked={locked} />
+                <RateForm contributionRate={contributionRate} />
             </div>
         </AppLayout>
     );

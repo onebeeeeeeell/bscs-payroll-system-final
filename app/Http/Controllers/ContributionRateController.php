@@ -37,9 +37,9 @@ class ContributionRateController extends Controller
         return to_route('contribution_rates.index')->with('success', 'Contribution rate created successfully.');
     }
 
-    public function edit(int $contributionRateId): Response
+    public function edit(ContributionRate $contributionRate): Response
     {
-        return Inertia::render('contribution-rate/edit', $this->contributionRateService->editData($contributionRateId));
+        return Inertia::render('contribution-rate/edit', ['contributionRate' => $contributionRate]);
     }
 
     public function update(ContributionRateRequest $request, ContributionRate $contributionRate): RedirectResponse

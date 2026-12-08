@@ -11,9 +11,10 @@ use App\Support\YearBounds;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 /*
- * Read-only: ang deductions ay ginagawa lang ng PayrollProcessingService kasabay
- * ng payroll. Walang manual create/update/delete para hindi magkaiba ang
- * total_deductions ng payroll at ang kabuuan ng deductions nito.
+ * Ang deductions ay ginagawa lang ng PayrollProcessingService kasabay ng payroll.
+ * Walang manual create/update/delete para hindi magkaiba ang total_deductions ng
+ * payroll at ang kabuuan ng deductions nito. Archive / restore lang ang pwede:
+ * walang binubura, at hindi apektado ang payroll.
  */
 class DeductionService
 {
@@ -23,12 +24,12 @@ class DeductionService
      * One row per employee (the deductions of each employee are on the employee
      * deductions page).
      *
-     * @param array<string, mixed> $filters search, date, department_id, position_id
+     * @param array<string, mixed> $filters search, status, date, department_id, position_id
      */
     public function paginate(array $filters = [], int $perPage = 10): LengthAwarePaginator
     {
         return Deduction::query()
-            ->forFilters($this->sanitizeFilters($filters))
+            ->forFilters($this->sanitizeListFilters($filters))
             ->summaryPerEmployee()
             ->withEmployee()
             ->latestActivityFirst()
@@ -55,7 +56,7 @@ class DeductionService
      * filters, nasa Deduction scopes ang mga query. Ang "deductions_count" ng
      * aggregate query ay ginagamit din na total ng paginator.
      *
-     * @param array{search?: string|null, date?: string|null} $filters
+     * @param array{status?: string|null, search?: string|null, date?: string|null} $filters
      */
     public function employeeData(int $employeeId, array $filters): array
     {
@@ -63,7 +64,7 @@ class DeductionService
             ->withListRelations()
             ->findOrFail($employeeId);
 
-        $filters = $this->sanitizeFilters($filters);
+        $filters = $this->sanitizeListFilters($filters);
 
         $summary = Deduction::query()
             ->forEmployeeRecords($employee->id, $filters)
@@ -92,8 +93,44 @@ class DeductionService
     }
 
     /*
+     * LABEL: Archive employee deductions
+     * Purpose: I-archive ang lahat ng active deduction ng isang employee na
+     * tumutugma sa date filter (lahat kung walang date). ISANG UPDATE lang,
+     * walang loop. Ang payroll ay hindi apektado.
+     *
+     * @param array{date?: string|null} $filters
+     */
+    public function archiveEmployeeDeductions(int $employeeId, array $filters): int
+    {
+        $employee = Employee::query()->findOrFail($employeeId, ['id']);
+        $filters = $this->sanitizeListFilters($filters);
+
+        return Deduction::query()
+            ->forEmployeeRecords($employee->id, ['status' => 'active', 'date' => $filters['date'] ?? null])
+            ->update(['archived_at' => now()]);
+    }
+
+    /*
+     * LABEL: Restore employee deductions
+     * Purpose: Ibalik ang lahat ng archived deduction ng isang employee na
+     * tumutugma sa date filter. Walang duplicate check na kailangan: walang
+     * unique rule ang deductions na pwedeng mabangga.
+     *
+     * @param array{date?: string|null} $filters
+     */
+    public function restoreEmployeeDeductions(int $employeeId, array $filters): int
+    {
+        $employee = Employee::query()->findOrFail($employeeId, ['id']);
+        $filters = $this->sanitizeListFilters($filters);
+
+        return Deduction::query()
+            ->forEmployeeRecords($employee->id, ['status' => 'archived', 'date' => $filters['date'] ?? null])
+            ->update(['archived_at' => null]);
+    }
+
+    /*
      * Year range of the date filter: current year, plus any year that has a
-     * deduction, so past deductions can always be found.
+     * deduction (archived ones too), so past deductions can always be found.
      * For one employee, only their own deductions count.
      *
      * @return array{min: string, max: string}
@@ -106,5 +143,17 @@ class DeductionService
             ->first();
 
         return YearBounds::covering([$dates->first_date, $dates->last_date]);
+    }
+
+    // status can only be active or archived (the rest is cleaned by sanitizeFilters)
+    private function sanitizeListFilters(array $filters): array
+    {
+        $filters = $this->sanitizeFilters($filters);
+
+        if (array_key_exists('status', $filters)) {
+            $filters['status'] = $filters['status'] === 'archived' ? 'archived' : 'active';
+        }
+
+        return $filters;
     }
 }

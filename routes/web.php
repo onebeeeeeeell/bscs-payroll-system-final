@@ -88,11 +88,18 @@ Route::middleware(['auth'])->group(function () {
     Route::post('payrolls/process', [PayrollProcessController::class, 'store'])->name('payrolls.process.store');
     Route::resource('payrolls', PayrollController::class)->except(['create', 'store']);
     Route::patch('payrolls/{payroll}/restore', [PayrollController::class, 'restore'])->name('payrolls.restore');
-        // Read-only: ang deductions ay awtomatikong ginagawa ng payroll processing
+    // Walang create/edit/update: ang deductions ay awtomatikong ginagawa ng payroll processing (archive / restore lang)
     // View in the deductions list: deductions of one employee (dapat nasa taas ng resource)
     Route::get('deductions/employees/{employee}', [DeductionController::class, 'employeeRecords'])
         ->whereNumber('employee')
         ->name('deductions.employee-records');
+    // Archive / restore all deductions of one employee (from the actions of the deductions list)
+    Route::delete('deductions/employees/{employee}', [DeductionController::class, 'archiveEmployee'])
+        ->whereNumber('employee')
+        ->name('deductions.employee-records.archive');
+    Route::patch('deductions/employees/{employee}/restore', [DeductionController::class, 'restoreEmployee'])
+        ->whereNumber('employee')
+        ->name('deductions.employee-records.restore');
     Route::resource('deductions', DeductionController::class)->only(['index']);
     // View in the payslip list: payslips of one employee (dapat nasa taas ng resource)
     Route::get('payslips/employees/{employee}', [PayslipController::class, 'employeeRecords'])

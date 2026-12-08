@@ -52,11 +52,6 @@ class ContributionRate extends Model
         );
     }
 
-    public function scopeForEdit(Builder $query): void
-    {
-        $query->withExists('deductions');
-    }
-
     /*
      * LABEL: Latest rate per type scope
      * Purpose: Ang pinakabagong rate (pinakamataas na id) ng bawat contribution
@@ -73,15 +68,6 @@ class ContributionRate extends Model
     protected function searchColumn(): string
     {
         return 'contribution_type';
-    }
-
-    /*
-     * LABEL: Used check
-     * Purpose: True kapag may deductions na na gumamit ng rate na ito (nasa payroll na).
-     */
-    public function isUsed(): bool
-    {
-        return (bool) ($this->deductions_exists ?? $this->deductions()->exists());
     }
 
     public function deductions(): HasMany

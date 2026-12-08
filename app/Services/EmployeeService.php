@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Deduction;
 use App\Models\Department;
 use App\Models\Employee;
 use App\Models\EmploymentStatus;
@@ -200,7 +201,8 @@ class EmployeeService
     /*
      * LABEL: Archive employee
      * Purpose: Soft archive. Sine-set ang archived_at ng employee, tapos
-     * sino-soft delete ang active attendance records niya sa isang bulk UPDATE.
+     * ina-archive din ang active attendance records at deductions niya (tig-isang
+     * bulk UPDATE).
      */
     public function archive(Employee $employee): void
     {
@@ -208,13 +210,17 @@ class EmployeeService
             // forceFill: archived_at is not mass assignable, only archive() and restore() set it
             $employee->forceFill(['archived_at' => now()])->save();
             $employee->attendances()->delete();
+            Deduction::query()
+                ->forEmployee($employee->id)
+                ->active()
+                ->update(['archived_at' => $employee->archived_at]);
         });
     }
 
     /*
      * LABEL: Restore employee
      * Purpose: Ibalik ang employee (archived_at = null) at i-restore
-     * ang soft-deleted attendance records niya.
+     * ang soft-deleted attendance records at archived deductions niya.
      */
     public function restore(Employee $employee): void
     {
@@ -223,6 +229,10 @@ class EmployeeService
             $employee->attendances()
                 ->onlyTrashed()
                 ->restore();
+            Deduction::query()
+                ->forEmployee($employee->id)
+                ->archived()
+                ->update(['archived_at' => null]);
         });
     }
 

@@ -23,6 +23,7 @@ return new class extends Migration
             $table->decimal('total_deductions', 10, 2)->default(0);
             $table->decimal('net_pay', 10, 2);
             $table->timestamp('date_processed');
+            $table->softDeletes();
             $table->timestamps();
         });
     }
