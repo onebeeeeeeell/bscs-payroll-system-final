@@ -24,6 +24,18 @@ trait ValidatesInput
     }
 
     /**
+     * ?search= na letters (kasama ang accents), numbers, at spaces lang, hanggang
+     * 30 characters. Walang special characters. \z (hindi $) para ang trailing
+     * newline ay hindi makalusot.
+     *
+     * @return list<string>
+     */
+    protected function alphanumericSearchRules(): array
+    {
+        return ['nullable', 'string', 'max:30', 'regex:/^[\p{L}\p{M}\p{N} ]*\z/u'];
+    }
+
+    /**
      * Halaga: numbers at decimal point lang, hanggang 2 decimal places
      * (decimal 10,2 sa database = hanggang 8 digits bago ang decimal).
      *

@@ -155,6 +155,40 @@ class DeductionEmployeeRecordsTest extends TestCase
             );
     }
 
+    public function test_employee_deductions_page_searches_by_contribution_type(): void
+    {
+        $employee = Employee::factory()->create();
+        $sss = $this->deductionFor($employee, 100);
+        $sss->contributionRate->update(['contribution_type' => 'SSS']);
+        $philhealth = $this->deductionFor($employee, 200);
+        $philhealth->contributionRate->update(['contribution_type' => 'PhilHealth']);
+
+        $this->get(route('deductions.employee-records', ['employee' => $employee->id, 'search' => 'phil']))
+            ->assertInertia(fn ($page) => $page
+                ->has('deductions.data', 1)
+                ->where('deductions.data.0.id', $philhealth->id)
+                ->where('stats.deductions', 1)
+                ->where('stats.total_amount', fn ($value) => (float) $value === 200.0)
+                ->where('filters.search', 'phil')
+            );
+    }
+
+    public function test_employee_deductions_search_only_allows_letters_and_numbers(): void
+    {
+        $employee = Employee::factory()->create();
+        $this->deductionFor($employee, 100);
+
+        foreach (['sss!', 'sss-1', "sss\n", '<b>sss</b>', '100%', str_repeat('a', 31)] as $search) {
+            $this->get(route('deductions.employee-records', ['employee' => $employee->id, 'search' => $search]))
+                ->assertSessionHasErrors('search');
+        }
+
+        $this->get(route('deductions.employee-records', ['employee' => $employee->id, 'search' => 'sss 1']))
+            ->assertSessionHasNoErrors();
+        $this->get(route('deductions.employee-records', ['employee' => $employee->id, 'search' => ['sss']]))
+            ->assertSessionHasErrors('search');
+    }
+
     public function test_employee_deductions_page_with_no_deductions_shows_zero_totals(): void
     {
         $employee = Employee::factory()->create();
@@ -205,8 +239,8 @@ class DeductionEmployeeRecordsTest extends TestCase
         $this->assertSame(1, $page->total());
         $this->assertSame($maria->id, $page->items()[0]->employee_id);
 
-        $data = $service->employeeData($maria->id, ['date' => '2026-13-45']);
+        $data = $service->employeeData($maria->id, ['search' => '<b>SSS</b>', 'date' => '2026-13-45']);
 
-        $this->assertSame(['date' => ''], $data['filters']);
+        $this->assertSame(['date' => '', 'search' => 'SSS'], $data['filters']);
     }
 }

@@ -55,7 +55,7 @@ class DeductionService
      * filters, nasa Deduction scopes ang mga query. Ang "deductions_count" ng
      * aggregate query ay ginagamit din na total ng paginator.
      *
-     * @param array{date?: string|null} $filters
+     * @param array{search?: string|null, date?: string|null} $filters
      */
     public function employeeData(int $employeeId, array $filters): array
     {
@@ -63,7 +63,7 @@ class DeductionService
             ->withListRelations()
             ->findOrFail($employeeId);
 
-        $filters = ['date' => $this->sanitizeDate($filters['date'] ?? null)];
+        $filters = $this->sanitizeFilters($filters);
 
         $summary = Deduction::query()
             ->forEmployeeRecords($employee->id, $filters)

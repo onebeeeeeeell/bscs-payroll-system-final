@@ -8,6 +8,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import { MoreHorizontal } from 'lucide-react';
 
 type Filters = {
+    search: string;
     date: string;
 };
 
@@ -24,6 +25,9 @@ type Props = {
     filters: Filters;
     dateBounds: { min: string; max: string };
 };
+
+// Letters, numbers, at spaces lang ang tinatanggap ng search box (pareho ng rule sa server)
+const BLOCKED_SEARCH_CHARS = /[^\p{L}\p{N} ]/gu;
 
 const peso = (value: number | string | undefined): string =>
     value === undefined ? '—' : Number(value).toLocaleString('en-PH', { style: 'currency', currency: 'PHP' });
@@ -115,11 +119,11 @@ export default function DeductionEmployeeRecords({ employee, deductions, stats, 
                 <DataTable
                     data={deductions.data}
                     getRowId={(deduction) => deduction.id}
-                    getSearchValue={(deduction) =>
-                        [periodLabel(deduction), deduction.contribution_rate?.contribution_type ?? '', formatDate(deduction.created_at)].join(' ')
-                    }
-                    searchPlaceholder="Search deductions..."
+                    onSearch={(term) => applyFilters({ search: term })}
+                    initialSearch={filters.search}
+                    searchPlaceholder="Search contribution..."
                     maxSearchLength={30}
+                    blockedSearchChars={BLOCKED_SEARCH_CHARS}
                     emptyMessage="No deductions yet."
                     toolbar={
                         <div className="flex w-full flex-wrap gap-2">

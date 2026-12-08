@@ -135,16 +135,32 @@ class Deduction extends Model
 
     /*
      * LABEL: Employee deductions filters scope
-     * Purpose: Filter ng employee deductions page: date lang. Walang
-     * search/department/position kasi isang employee lang ang tinitingnan.
+     * Purpose: Filter ng employee deductions page: search (uri ng contribution)
+     * at date. Walang department/position kasi isang employee lang ang tinitingnan.
      *
-     * @param array{date?: string|null} $filters
+     * @param array{search?: string|null, date?: string|null} $filters
      */
     public function scopeForEmployeeRecords(Builder $query, int $employeeId, array $filters): void
     {
         $query
             ->forEmployee($employeeId)
+            ->matchingContribution($filters['search'] ?? null)
             ->onDay('deductions.created_at', $filters['date'] ?? null);
+    }
+
+    /*
+     * LABEL: Matching contribution scope
+     * Purpose: Mga deduction na ang uri ng contribution (SSS, PhilHealth,
+     * Pag-IBIG) ay tumutugma sa search. Ginagamit ang search scope ng
+     * ContributionRate, kaya naka-escape na ang % at _. Walang search = walang filter.
+     */
+    public function scopeMatchingContribution(Builder $query, ?string $search): void
+    {
+        if (blank($search)) {
+            return;
+        }
+
+        $query->whereHas('contributionRate', fn (Builder $rate) => $rate->search($search));
     }
 
     public function payroll(): BelongsTo

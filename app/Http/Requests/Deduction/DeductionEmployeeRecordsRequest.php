@@ -9,6 +9,7 @@ class DeductionEmployeeRecordsRequest extends ListFiltersRequest
     public function rules(): array
     {
         return [
+            'search' => $this->alphanumericSearchRules(),
             'date' => ['nullable', 'date_format:Y-m-d'],
         ];
     }
@@ -16,6 +17,7 @@ class DeductionEmployeeRecordsRequest extends ListFiltersRequest
     protected function defaults(): array
     {
         return [
+            'search' => '',
             'date' => '',
         ];
     }

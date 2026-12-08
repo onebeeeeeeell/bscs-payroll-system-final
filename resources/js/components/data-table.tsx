@@ -15,7 +15,8 @@ type DataTableProps<T> = {
     data: T[];
     columns: DataTableColumn<T>[];
     getRowId: (row: T) => string | number;
-    getSearchValue: (row: T) => string;
+    // Para lang sa browser search; hindi kailangan kapag may onSearch (server search)
+    getSearchValue?: (row: T) => string;
     searchPlaceholder: string;
     emptyMessage: string;
     maxSearchLength?: number;
@@ -54,7 +55,10 @@ export function DataTable<T>({
     const [search, setSearch] = useState(initialSearch);
     const normalizedSearch = search.trim().toLocaleLowerCase();
     const isServerSearch = onSearch !== undefined;
-    const filteredData = !isServerSearch && normalizedSearch ? data.filter((row) => getSearchValue(row).toLocaleLowerCase().includes(normalizedSearch)) : data;
+    const filteredData =
+        !isServerSearch && normalizedSearch && getSearchValue
+            ? data.filter((row) => getSearchValue(row).toLocaleLowerCase().includes(normalizedSearch))
+            : data;
 
     // Debounced na tawag sa server; hindi tinatawag sa unang render o kung
     // pareho lang ang term sa kasalukuyang ?search=.
