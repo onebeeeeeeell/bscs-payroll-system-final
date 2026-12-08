@@ -57,12 +57,7 @@ export default function ContributionRateIndex({ contributionRates }: Props) {
                         <h1 className="text-2xl font-semibold tracking-tight">Contribution rates</h1>
                         <p className="text-muted-foreground text-sm">The current rate of each type is deducted from every employee&apos;s pay.</p>
                     </div>
-                    <Button
-                        className="w-full bg-emerald-700 text-white hover:bg-emerald-800 sm:w-auto dark:bg-emerald-600 dark:hover:bg-emerald-500"
-                        asChild
-                    >
-                        <Link href={route('contribution_rates.create')}>New rate</Link>
-                    </Button>
+                    
                 </div>
 
                 {flash.success && (
