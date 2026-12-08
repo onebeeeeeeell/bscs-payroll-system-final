@@ -2,7 +2,7 @@
 namespace Database\Factories;
 
 use App\Models\ContributionRate;
-use App\Models\ContributionType;
+use App\Enums\ContributionType;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -18,7 +18,7 @@ class ContributionRateFactory extends Factory
     public function definition(): array
     {
         return [
-            'contribution_type_id' => ContributionType::factory(),
+            'contribution_type' => $this->faker->randomElement(ContributionType::cases()),
             'rate' => $this->faker->randomFloat(2, 1, 15),
         ];
     }

@@ -14,6 +14,14 @@ class EmployeeRequest extends FormRequest
         return true;
     }
 
+    // Format ng government numbers, may dashes gaya sa mismong ID. \z (hindi $) para
+    // hindi makalusot ang newline sa dulo. Ito mismo ang sine-save, kaya tugma ang unique check.
+    private const SSS_PATTERN = '/^\d{2}-\d{7}-\d\z/';            // 00-0000000-0
+
+    private const PHILHEALTH_PATTERN = '/^\d{2}-\d{9}-\d\z/';     // 00-000000000-0
+
+    private const PAGIBIG_PATTERN = '/^\d{4}-\d{4}-\d{4}\z/';     // 0000-0000-0000
+
     // Walang prepareForValidation dito: sanitization (squish, strip tags, null kung blank)
     // nasa EmployeeService na. Validation lang ang trabaho ng request.
 
@@ -40,9 +48,9 @@ class EmployeeRequest extends FormRequest
             'department_id' => [$required, 'integer', 'exists:departments,id'],
             'date_hired' => $dateHiredRules,
             'daily_rate' => [$required, 'numeric', 'regex:/^\d+(?:\.\d{1,2})?$/', 'min:100', 'max:550'],
-            'sss_no' => ['nullable', 'digits:10', Rule::unique('employees', 'sss_no')->ignore($employee)],
-            'philhealth_no' => ['nullable', 'digits:12', Rule::unique('employees', 'philhealth_no')->ignore($employee)],
-            'pagibig_no' => ['nullable', 'digits:12', Rule::unique('employees', 'pagibig_no')->ignore($employee)],
+            'sss_no' => ['nullable', 'regex:'.self::SSS_PATTERN, Rule::unique('employees', 'sss_no')->ignore($employee)],
+            'philhealth_no' => ['nullable', 'regex:'.self::PHILHEALTH_PATTERN, Rule::unique('employees', 'philhealth_no')->ignore($employee)],
+            'pagibig_no' => ['nullable', 'regex:'.self::PAGIBIG_PATTERN, Rule::unique('employees', 'pagibig_no')->ignore($employee)],
             'tin_no' => ['nullable', 'digits_between:9,12', Rule::unique('employees', 'tin_no')->ignore($employee)],
             'pin' => [$this->isMethod('POST') ? 'required' : 'sometimes', 'nullable', 'digits:6'],
             'status' => [$required, Rule::exists('employment_statuses', 'name')],
@@ -88,9 +96,9 @@ class EmployeeRequest extends FormRequest
             'first_name.regex' => 'The first name may only contain letters, spaces, hyphens, apostrophes, and periods.',
             'last_name.regex' => 'The last name may only contain letters, spaces, hyphens, apostrophes, and periods.',
             'suffix.in' => 'The suffix must be Jr, Sr, or III.',
-            'sss_no.digits' => 'The SSS number must be 10 digits.',
-            'philhealth_no.digits' => 'The PhilHealth number must be 12 digits.',
-            'pagibig_no.digits' => 'The Pag-IBIG number must be 12 digits.',
+            'sss_no.regex' => 'The SSS number must follow the format 00-0000000-0.',
+            'philhealth_no.regex' => 'The PhilHealth number must follow the format 00-000000000-0.',
+            'pagibig_no.regex' => 'The Pag-IBIG number must follow the format 0000-0000-0000.',
             'tin_no.digits_between' => 'The TIN must be 9 to 12 digits.',
         ];
     }

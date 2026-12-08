@@ -169,8 +169,7 @@ class Payslip extends Model
             'payroll.employee.department:id,department_name',
             'payroll.payrollPeriod:id,start_date,end_date,pay_date,status',
             'payroll.user:id,name',
-            'payroll.deductions.contributionRate:id,contribution_type_id,calculation_type,rate',
-            'payroll.deductions.contributionRate.contributionType:id,name',
+            'payroll.deductions.contributionRate:id,contribution_type,calculation_type,rate',
         ]);
     }
 

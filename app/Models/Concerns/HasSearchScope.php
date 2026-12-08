@@ -15,7 +15,7 @@ trait HasSearchScope
     /*
      * LABEL: Search scope
      * Purpose: Isang search scope para sa lahat ng model na may simpleng
-     * "ilike/like" na hanap (Department, Position, ContributionType, PayrollPeriod).
+     * "ilike/like" na hanap (Department, Position, ContributionRate, PayrollPeriod).
      * Naka-escape ang % at _ at naka-trim ang term, kaya blank o spaces
      * lang = walang filter.
      */

@@ -79,14 +79,14 @@ export default function ContributionRateIndex({ contributionRates }: Props) {
                     onSearch={search}
                     initialSearch={initialSearch}
                     getRowId={(rate) => rate.id}
-                    getSearchValue={(rate) => rate.contribution_type?.name ?? ''}
+                    getSearchValue={(rate) => rate.contribution_type}
                     searchPlaceholder="Search by contribution type..."
                     maxSearchLength={30}
                     lettersOnly
                     emptyMessage="No contribution rates yet."
                     columns={
                         [
-                            { header: 'Type', cell: (rate) => rate.contribution_type?.name ?? '—' },
+                            { header: 'Type', cell: (rate) => rate.contribution_type },
                             { header: 'Amount', cell: (rate) => formatCurrency(rate.rate) },
                             
                             {
@@ -157,7 +157,7 @@ export default function ContributionRateIndex({ contributionRates }: Props) {
                         <DialogTitle>Delete contribution rate?</DialogTitle>
                         <DialogDescription>
                             {deleteCandidate
-                                ? `This ${formatCurrency(deleteCandidate.rate)} ${deleteCandidate.contribution_type?.name ?? ''} rate will be permanently deleted. If an older rate exists for this type, it becomes the current one.`
+                                ? `This ${formatCurrency(deleteCandidate.rate)} ${deleteCandidate.contribution_type} rate will be permanently deleted. If an older rate exists for this type, it becomes the current one.`
                                 : ''}
                         </DialogDescription>
                         <DialogFooter>

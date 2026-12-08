@@ -19,7 +19,6 @@ use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\PayrollPeriodController;
 use App\Http\Controllers\EmployeeOptionController;
 use App\Http\Controllers\ContributionRateController;
-use App\Http\Controllers\ContributionTypeController;
 use App\Http\Controllers\TimeClockController;
 
 
@@ -82,7 +81,6 @@ Route::middleware(['auth'])->group(function () {
 
 
     Route::resource('contribution_rates', ContributionRateController::class);
-    Route::resource('contribution_types', ContributionTypeController::class);
     Route::resource('departments', DepartmentController::class);
     Route::resource('positions', PositionController::class);
     // Dapat nasa taas ng payrolls resource para hindi mapagkamalang payrolls/{payroll}

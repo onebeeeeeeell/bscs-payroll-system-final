@@ -3,9 +3,8 @@
 namespace App\Services;
 
 use App\Models\ContributionRate;
-use App\Models\ContributionType;
+use App\Enums\ContributionType;
 use App\Services\Concerns\SanitizesText;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -17,20 +16,19 @@ class ContributionRateService
 
     // Ito lang ang fields na puwedeng pumasok galing sa labas. Hindi na pwedeng
     // ilipat ng contribution type ang existing na rate, kaya wala ito sa update.
-    private const CREATE_FIELDS = ['contribution_type_id', 'calculation_type', 'rate'];
+    private const CREATE_FIELDS = ['contribution_type', 'calculation_type', 'rate'];
 
     private const UPDATE_FIELDS = ['calculation_type', 'rate'];
 
     /*
      * LABEL: Contribution rate list
-     * Purpose: Nasa ContributionRate model na ang logic (eager load, search).
+     * Purpose: Nasa ContributionRate model na ang logic (search, current status).
      * Dito, tinatawag na lang ang mga scopes.
      * withQueryString(): ini-keep ang ?search= sa pagination links.
      */
     public function paginate(?string $search = null, int $perPage = 10): LengthAwarePaginator
     {
         return ContributionRate::query()
-            ->withType()
             ->withCount('deductions') // para malaman kung ginamit na sa payroll
             ->withCurrentStatus()
             ->search($this->sanitizeSearch($search))
@@ -55,13 +53,21 @@ class ContributionRateService
     }
 
 
-    public function typeOptions(): Collection
+    /*
+     * LABEL: Type options
+     * Purpose: Fixed ang listahan (enum), kaya walang query.
+     *
+     * @return list<string>
+     */
+    public function typeOptions(): array
     {
-        return ContributionType::query()->forSelection()->get();
+        return ContributionType::values();
     }
 
     public function create(array $data): ContributionRate
     {
+        $this->assertKnownType($data['contribution_type'] ?? null);
+
         $data = $this->normalizeAmounts(Arr::only($data, self::CREATE_FIELDS), ['rate']);
 
         return ContributionRate::create($data);
@@ -91,6 +97,16 @@ class ContributionRateService
         });
     }
 
+
+    // Bantay kapag direktang tinawag ang service: Rule::enum na ang humaharang sa HTTP.
+    private function assertKnownType(mixed $type): void
+    {
+        if (! is_string($type) || ContributionType::tryFrom($type) === null) {
+            throw ValidationException::withMessages([
+                'contribution_type' => 'Select SSS, PhilHealth, or Pag-IBIG.',
+            ]);
+        }
+    }
 
     /*
      * LABEL: Used-rate guard

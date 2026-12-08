@@ -19,10 +19,8 @@ export interface Department {
     id: number;
     department_name: string;
 }
-export interface ContributionType {
-    id: number;
-    name: string;
-}
+// Fixed list (App\Enums\ContributionType): wala nang contribution types table
+export type ContributionType = 'SSS' | 'PhilHealth' | 'Pag-IBIG';
 export interface EmploymentStatus {
     id: number;
     name: string;
@@ -107,10 +105,9 @@ export interface PayslipEmployeeSummary {
 }
 export interface ContributionRate {
     id: number;
-    contribution_type_id: number;
+    contribution_type: ContributionType;
     calculation_type: 'fixed' | 'percent';
     rate: string;
-    contribution_type?: ContributionType;
     created_at: string;
 }
 export interface Deduction {

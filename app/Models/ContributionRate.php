@@ -2,22 +2,23 @@
 
 namespace App\Models;
 
+use App\Enums\ContributionType;
+use App\Models\Concerns\HasSearchScope;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 #[Fillable([
-    'contribution_type_id',
+    'contribution_type',
     'calculation_type',
     'rate'
 ])]
 
 class ContributionRate extends Model
 {
-    use HasFactory;
+    use HasFactory, HasSearchScope;
 
     public const TYPE_FIXED = 'fixed';
 
@@ -39,16 +40,6 @@ class ContributionRate extends Model
         return round((float) $this->rate, 2);
     }
 
-    /*
-     * LABEL: Eager load contribution type
-     * Purpose: with() para i-load na agad ang contributionType (iwas N+1 problem).
-     * ':id,name' = piling columns lang para magaan ang query.
-     */
-    public function scopeWithType(Builder $query): void
-    {
-        $query->with(['contributionType:id,name']);
-    }
-
     public function scopeLatestFirst(Builder $query): void
     {
         $query->latest()->latest('id');
@@ -57,13 +48,13 @@ class ContributionRate extends Model
     public function scopeWithCurrentStatus(Builder $query): void
     {
         $query->selectRaw(
-            'contribution_rates.id = (SELECT MAX(current_rates.id) FROM contribution_rates AS current_rates WHERE current_rates.contribution_type_id = contribution_rates.contribution_type_id) AS is_current',
+            'contribution_rates.id = (SELECT MAX(current_rates.id) FROM contribution_rates AS current_rates WHERE current_rates.contribution_type = contribution_rates.contribution_type) AS is_current',
         );
     }
 
     public function scopeForEdit(Builder $query): void
     {
-        $query->withType()->withExists('deductions');
+        $query->withExists('deductions');
     }
 
     /*
@@ -76,14 +67,12 @@ class ContributionRate extends Model
         $query->whereIn('id', fn ($latest) => $latest
             ->from('contribution_rates')
             ->selectRaw('MAX(id)')
-            ->groupBy('contribution_type_id'));
+            ->groupBy('contribution_type'));
     }
 
-    public function scopeSearch(Builder $query, ?string $search): void
+    protected function searchColumn(): string
     {
-        if ($search) {
-            $query->whereHas('contributionType', fn (Builder $type) => $type->search($search));
-        }
+        return 'contribution_type';
     }
 
     /*
@@ -95,11 +84,6 @@ class ContributionRate extends Model
         return (bool) ($this->deductions_exists ?? $this->deductions()->exists());
     }
 
-    public function contributionType(): BelongsTo
-    {
-        return $this->belongsTo(ContributionType::class, 'contribution_type_id', 'id');
-    }
-
     public function deductions(): HasMany
     {
         return $this->hasMany(Deduction::class, 'contribution_rate_id', 'id');
@@ -108,6 +92,7 @@ class ContributionRate extends Model
     protected function casts(): array
     {
         return [
+            'contribution_type' => ContributionType::class,
             'is_current' => 'boolean',
         ];
     }

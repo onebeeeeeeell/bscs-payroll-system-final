@@ -189,7 +189,7 @@ class PayslipService
                 $isPercent = $rate?->calculation_type === ContributionRate::TYPE_PERCENT;
 
                 return [
-                    'label' => $rate?->contributionType?->name ?? 'Contribution',
+                    'label' => $rate?->contribution_type?->value ?? 'Contribution',
                     'basis' => $isPercent ? $this->trimNumber((float) $rate->rate).'% of gross' : 'Fixed',
                     'amount' => round((float) $deduction->amount, 2),
                 ];

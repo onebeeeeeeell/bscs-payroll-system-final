@@ -2,9 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Enums\ContributionType;
 use App\Models\Attendance;
 use App\Models\ContributionRate;
-use App\Models\ContributionType;
 use App\Models\Deduction;
 use App\Models\Department;
 use App\Models\Employee;
@@ -28,7 +28,6 @@ class ModelFactoriesTest extends TestCase
         $payslip = Payslip::factory()->create();
         $department = Department::factory()->create();
         $position = Position::factory()->create();
-        $contributionType = ContributionType::factory()->create();
         $contributionRate = ContributionRate::factory()->create();
         $deduction = Deduction::factory()->create();
 
@@ -48,8 +47,7 @@ class ModelFactoriesTest extends TestCase
         $this->assertTrue($payslip->payroll()->exists());
         $this->assertNotEmpty($department->department_name);
         $this->assertNotEmpty($position->title);
-        $this->assertMatchesRegularExpression('/^(SSS|PhilHealth|Pag-IBIG)( [a-j]+)?$/', $contributionType->name);
-        $this->assertTrue($contributionRate->contributionType()->exists());
+        $this->assertInstanceOf(ContributionType::class, $contributionRate->contribution_type);
         $this->assertTrue($deduction->payroll()->exists());
         $this->assertTrue($deduction->contributionRate()->exists());
     }

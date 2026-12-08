@@ -19,7 +19,7 @@ export default function RateForm({ contributionTypes = [], contributionRate, loc
     const isEdit = contributionRate !== undefined;
 
     const form = useForm({
-        contribution_type_id: contributionRate ? String(contributionRate.contribution_type_id) : '',
+        contribution_type: contributionRate?.contribution_type ?? '',
         calculation_type: contributionRate?.calculation_type ?? 'fixed',
         rate: contributionRate?.rate ?? '',
     });
@@ -41,8 +41,6 @@ export default function RateForm({ contributionTypes = [], contributionRate, loc
         }
     }
 
-    const noTypes = !isEdit && contributionTypes.length === 0;
-
     return (
         <form
             onSubmit={submit}
@@ -54,40 +52,30 @@ export default function RateForm({ contributionTypes = [], contributionRate, loc
                 </div>
             )}
 
-            {noTypes && (
-                <div role="alert" className="rounded-lg border border-amber-600/25 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
-                    There are no contribution types yet.{' '}
-                    <Link href={route('contribution_types.create')} className="underline">
-                        Create one first
-                    </Link>
-                    .
-                </div>
-            )}
-
             <div className="grid min-w-0 gap-5 sm:grid-cols-2">
                 <div className="space-y-2">
-                    <Label htmlFor="contribution_type_id">Contribution type</Label>
+                    <Label htmlFor="contribution_type">Contribution type</Label>
                     {isEdit ? (
-                        <Input id="contribution_type_id" value={contributionRate.contribution_type?.name ?? '—'} readOnly tabIndex={-1} />
+                        <Input id="contribution_type" value={contributionRate.contribution_type} readOnly tabIndex={-1} />
                     ) : (
                         <Select
-                            value={form.data.contribution_type_id}
-                            onValueChange={(value) => form.setData('contribution_type_id', value)}
-                            disabled={form.processing || noTypes}
+                            value={form.data.contribution_type}
+                            onValueChange={(value) => form.setData('contribution_type', value)}
+                            disabled={form.processing}
                         >
-                            <SelectTrigger id="contribution_type_id" aria-invalid={Boolean(form.errors.contribution_type_id)}>
+                            <SelectTrigger id="contribution_type" aria-invalid={Boolean(form.errors.contribution_type)}>
                                 <SelectValue placeholder="Select a type" />
                             </SelectTrigger>
                             <SelectContent>
                                 {contributionTypes.map((type) => (
-                                    <SelectItem key={type.id} value={String(type.id)}>
-                                        {type.name}
+                                    <SelectItem key={type} value={type}>
+                                        {type}
                                     </SelectItem>
                                 ))}
                             </SelectContent>
                         </Select>
                     )}
-                    <InputError message={form.errors.contribution_type_id} />
+                    <InputError message={form.errors.contribution_type} />
                 </div>
 
                 <div className="space-y-2">
@@ -145,7 +133,7 @@ export default function RateForm({ contributionTypes = [], contributionRate, loc
                 <Button
                     className="bg-emerald-700 text-white hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500"
                     type="submit"
-                    disabled={form.processing || locked || noTypes}
+                    disabled={form.processing || locked}
                 >
                     {form.processing ? 'Saving...' : isEdit ? 'Update rate' : 'Add rate'}
                 </Button>

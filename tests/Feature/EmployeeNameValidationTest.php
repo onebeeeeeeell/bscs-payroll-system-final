@@ -126,14 +126,14 @@ class EmployeeNameValidationTest extends TestCase
         $this->assertDatabaseHas('employees', ['suffix' => 'Jr']);
     }
 
-    public function test_identification_numbers_only_allow_digits_when_creating_or_editing(): void
+    public function test_identification_numbers_must_follow_their_format_when_creating_or_editing(): void
     {
         $employee = Employee::factory()->create();
-        // valid na bilang ng digits kada field (SSS 10, PhilHealth 12, Pag-IBIG 12, TIN 9-12)
+        // valid na format kada field (SSS 00-0000000-0, PhilHealth 00-000000000-0, Pag-IBIG 0000-0000-0000, TIN 9-12 digits)
         $validNumbers = [
-            'sss_no' => '1234567890',
-            'philhealth_no' => '123456789012',
-            'pagibig_no' => '123456789012',
+            'sss_no' => '12-3456789-0',
+            'philhealth_no' => '12-345678901-2',
+            'pagibig_no' => '1234-5678-9012',
             'tin_no' => '123456789',
         ];
 
@@ -160,6 +160,23 @@ class EmployeeNameValidationTest extends TestCase
 
             $this->patch(route('employees.update', $employee), [$field => $validNumber])
                 ->assertSessionHasNoErrors();
+        }
+    }
+
+    public function test_sss_philhealth_and_pagibig_numbers_reject_wrong_dash_placement(): void
+    {
+        $employee = Employee::factory()->create();
+        $invalidNumbers = [
+            'sss_no' => ['1234567890', '123-456789-0', '12-3456789-01', '12-3456789-'],
+            'philhealth_no' => ['123456789012', '12-34567890-12', '1-2345678901-2'],
+            'pagibig_no' => ['123456789012', '123-4567-89012', '1234-5678-901', '1234-5678-9012-'],
+        ];
+
+        foreach ($invalidNumbers as $field => $numbers) {
+            foreach ($numbers as $number) {
+                $this->patch(route('employees.update', $employee), [$field => $number])
+                    ->assertSessionHasErrors($field);
+            }
         }
     }
 

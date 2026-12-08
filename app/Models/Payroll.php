@@ -174,7 +174,7 @@ class Payroll extends Model
             'employee:id,first_name,last_name,suffix',
             'payrollPeriod:id,start_date,end_date,pay_date,status',
             'user:id,name',
-            'deductions.contributionRate.contributionType:id,name',
+            'deductions.contributionRate:id,contribution_type',
             'payslip:id,payroll_id,date_generated',
         ]);
     }

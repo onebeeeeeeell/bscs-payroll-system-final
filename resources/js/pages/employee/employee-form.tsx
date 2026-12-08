@@ -104,6 +104,29 @@ function filterDailyRate(value: string) {
     return decimalIndex === -1 ? whole : `${whole}.${fraction}`;
 }
 
+// Government numbers: digits lang, tapos hinahati sa groups na may dash (hal. SSS 00-0000000-0).
+// Tugma sa regex ng EmployeeRequest, kaya ito na mismo ang ipapadala sa server.
+const identificationFields = [
+    { name: 'sss_no', label: 'SSS number', groups: [2, 7, 1] },
+    { name: 'philhealth_no', label: 'PhilHealth number', groups: [2, 9, 1] },
+    { name: 'pagibig_no', label: 'Pag-IBIG number', groups: [4, 4, 4] },
+    { name: 'tin_no', label: 'TIN', groups: [9] },
+] as const;
+
+function formatIdentificationNumber(value: string, groups: readonly number[]) {
+    let digits = value.replace(/\D/g, '').slice(0, groups.reduce((total, size) => total + size, 0));
+
+    return groups
+        .map((size) => {
+            const part = digits.slice(0, size);
+            digits = digits.slice(size);
+
+            return part;
+        })
+        .filter(Boolean)
+        .join('-');
+}
+
 function getTodayDate(): string {
     const today = new Date();
     const month = String(today.getMonth() + 1).padStart(2, '0');
@@ -167,10 +190,6 @@ export default function EmployeeForm({ employee, positions, departments, statuse
 
     function filterName(value: string) {
         return value.replace(/[^\p{L}\s]/gu, '');
-    }
-
-    function filterIdentificationNumber(value: string) {
-        return value.replace(/\D/g, '');
     }
 
     function openDatePicker() {
@@ -358,31 +377,29 @@ export default function EmployeeForm({ employee, positions, departments, statuse
                     {fieldError('status')}
                 </div>
 
-                {(
-                    [
-                        ['sss_no', 'SSS number', 10],
-                        ['philhealth_no', 'PhilHealth number', 12],
-                        ['pagibig_no', 'Pag-IBIG number', 12],
-                        ['tin_no', 'TIN', 9],
-                    ] as const
-                ).map(([name, label, maxLength]) => (
-                    <div key={name} className="space-y-2">
-                        <Label htmlFor={name}>{label}</Label>
-                        <Input
-                            id={name}
-                            value={form.data[name]}
-                            onChange={(event) => form.setData(name, filterIdentificationNumber(event.target.value).slice(0, maxLength))}
-                            inputMode="numeric"
-                            pattern="[0-9]*"
-                            title="Use numbers only."
-                            maxLength={maxLength}
-                            className="h-10"
-                            disabled={form.processing}
-                            aria-invalid={Boolean(form.errors[name])}
-                        />
-                        {fieldError(name)}
-                    </div>
-                ))}
+                {identificationFields.map(({ name, label, groups }) => {
+                    const placeholder = groups.map((size) => '0'.repeat(size)).join('-');
+
+                    return (
+                        <div key={name} className="space-y-2">
+                            <Label htmlFor={name}>{label}</Label>
+                            <Input
+                                id={name}
+                                value={form.data[name]}
+                                onChange={(event) => form.setData(name, formatIdentificationNumber(event.target.value, groups))}
+                                inputMode="numeric"
+                                pattern={groups.map((size) => `[0-9]{${size}}`).join('-')}
+                                placeholder={placeholder}
+                                title={`Use this format: ${placeholder}`}
+                                maxLength={groups.reduce((total, size) => total + size, 0) + groups.length - 1}
+                                className="h-10"
+                                disabled={form.processing}
+                                aria-invalid={Boolean(form.errors[name])}
+                            />
+                            {fieldError(name)}
+                        </div>
+                    );
+                })}
                 <div className="space-y-2">
                     <Label htmlFor="pin">Time-clock PIN</Label>
                     <Input

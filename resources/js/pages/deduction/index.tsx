@@ -62,7 +62,7 @@ export default function DeductionIndex({ deductions, filters }: Props) {
                                         ? `${deduction.payroll.payroll_period.start_date.slice(0, 10)} – ${deduction.payroll.payroll_period.end_date.slice(0, 10)}`
                                         : '—',
                             },
-                            { header: 'Contribution', cell: (deduction) => deduction.contribution_rate?.contribution_type?.name ?? '—' },
+                            { header: 'Contribution', cell: (deduction) => deduction.contribution_rate?.contribution_type ?? '—' },
                             { header: 'Amount', cell: (deduction) => formatCurrency(deduction.amount) },
                             {
                                 header: 'Payroll',

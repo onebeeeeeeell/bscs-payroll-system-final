@@ -43,7 +43,6 @@ export function AppSidebar() {
             url: '/contribution_rates',
             icon: SlidersHorizontal,
             children: [
-                { title: 'Contribution types', url: '/contribution_types' },
                 { title: 'Contribution rates', url: '/contribution_rates' },
                 { title: 'Departments', url: '/departments' },
                 { title: 'Positions', url: '/positions' },

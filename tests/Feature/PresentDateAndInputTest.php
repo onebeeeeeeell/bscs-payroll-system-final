@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\ContributionRate;
-use App\Models\ContributionType;
 use App\Models\Payroll;
 use App\Models\Payslip;
 use App\Models\User;
@@ -70,17 +69,15 @@ class PresentDateAndInputTest extends TestCase
 
     public function test_contribution_rate_accepts_only_numbers_with_up_to_two_decimals(): void
     {
-        $type = ContributionType::factory()->create();
-
         foreach (['abc', '12a', '1,000', '12.345', '-5', ''] as $bad) {
-            $this->post(route('contribution_rates.store'), ['contribution_type_id' => $type->id, 'calculation_type' => 'fixed', 'rate' => $bad])
+            $this->post(route('contribution_rates.store'), ['contribution_type' => 'SSS', 'calculation_type' => 'fixed', 'rate' => $bad])
                 ->assertSessionHasErrors('rate');
         }
 
-        $this->post(route('contribution_rates.store'), ['contribution_type_id' => $type->id, 'calculation_type' => 'percent', 'rate' => '100.01'])
+        $this->post(route('contribution_rates.store'), ['contribution_type' => 'SSS', 'calculation_type' => 'percent', 'rate' => '100.01'])
             ->assertSessionHasErrors('rate');
 
-        $this->post(route('contribution_rates.store'), ['contribution_type_id' => $type->id, 'calculation_type' => 'fixed', 'rate' => '150.25'])
+        $this->post(route('contribution_rates.store'), ['contribution_type' => 'SSS', 'calculation_type' => 'fixed', 'rate' => '150.25'])
             ->assertRedirect(route('contribution_rates.index'));
 
         $this->assertDatabaseCount('contribution_rates', 1);
@@ -88,7 +85,7 @@ class PresentDateAndInputTest extends TestCase
 
     public function test_payroll_setup_search_is_limited_to_30_letters(): void
     {
-        foreach (['contribution_types.index', 'contribution_rates.index', 'departments.index', 'positions.index', 'deductions.index'] as $routeName) {
+        foreach (['contribution_rates.index', 'departments.index', 'positions.index', 'deductions.index'] as $routeName) {
             $this->get(route($routeName, ['search' => str_repeat('a', 31)]))->assertSessionHasErrors('search');
             $this->get(route($routeName, ['search' => 'abc123']))->assertSessionHasErrors('search');
             $this->get(route($routeName, ['search' => 'abc!']))->assertSessionHasErrors('search');
@@ -98,11 +95,9 @@ class PresentDateAndInputTest extends TestCase
 
     public function test_services_normalize_valid_amounts_when_called_directly(): void
     {
-        $type = ContributionType::factory()->create();
-
         foreach ([[' 1500.5 ', 1500.5], ['15', 15.0], ['0007.25', 7.25], [1500, 1500.0], [12.5, 12.5]] as [$input, $expected]) {
             $rate = app(ContributionRateService::class)->create([
-                'contribution_type_id' => $type->id,
+                'contribution_type' => 'SSS',
                 'calculation_type' => ContributionRate::TYPE_FIXED,
                 'rate' => $input,
             ]);
@@ -113,12 +108,10 @@ class PresentDateAndInputTest extends TestCase
 
     public function test_services_reject_garbage_amounts_instead_of_repairing_them(): void
     {
-        $type = ContributionType::factory()->create();
-
         foreach ([' 1,500.5abc ', 'abc12', '-100', '12.345', '1e3', '', null, ['1']] as $bad) {
             try {
                 app(ContributionRateService::class)->create([
-                    'contribution_type_id' => $type->id,
+                    'contribution_type' => 'SSS',
                     'calculation_type' => ContributionRate::TYPE_FIXED,
                     'rate' => $bad,
                 ]);

@@ -20,8 +20,8 @@ class Deduction extends Model
 
     /*
      * LABEL: Eager load details
-     * Purpose: I-load na agad ang payroll at contributionRate (kasama ang
-     * contributionType) para iwas N+1 problem.
+     * Purpose: I-load na agad ang payroll at contributionRate
+     * (type lang ang kailangan) para iwas N+1 problem.
      */
     public function scopeWithDetails(Builder $query): void
     {
@@ -29,7 +29,7 @@ class Deduction extends Model
             'payroll:id,employee_id,payroll_period_id,net_pay',
             'payroll.employee:id,first_name,last_name,suffix',
             'payroll.payrollPeriod:id,start_date,end_date',
-            'contributionRate.contributionType:id,name',
+            'contributionRate:id,contribution_type',
         ]);
     }
 

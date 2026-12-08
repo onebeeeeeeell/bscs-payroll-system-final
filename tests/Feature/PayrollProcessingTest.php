@@ -2,9 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Enums\ContributionType;
 use App\Models\Attendance;
 use App\Models\ContributionRate;
-use App\Models\ContributionType;
 use App\Models\Employee;
 use App\Models\PayrollPeriod;
 use App\Models\User;
@@ -39,15 +39,12 @@ class PayrollProcessingTest extends TestCase
         ]);
     }
 
-    /** Dalawang type: A (may lumang 50, bagong 100) at B (25). Latest lang ang bibilangin = 125. */
+    /** Dalawang type: SSS (may lumang 50, bagong 100) at PhilHealth (25). Latest lang ang bibilangin = 125. */
     private function rates(): void
     {
-        $typeA = ContributionType::factory()->create();
-        $typeB = ContributionType::factory()->create();
-
-        ContributionRate::factory()->create(['contribution_type_id' => $typeA->id, 'rate' => 50]);
-        ContributionRate::factory()->create(['contribution_type_id' => $typeA->id, 'rate' => 100]);
-        ContributionRate::factory()->create(['contribution_type_id' => $typeB->id, 'rate' => 25]);
+        ContributionRate::factory()->create(['contribution_type' => ContributionType::Sss, 'rate' => 50]);
+        ContributionRate::factory()->create(['contribution_type' => ContributionType::Sss, 'rate' => 100]);
+        ContributionRate::factory()->create(['contribution_type' => ContributionType::PhilHealth, 'rate' => 25]);
     }
 
     /** 800/day: 8 hrs (+2 OT), 8 hrs, 4 hrs = 2.5 paid days; gross 2,250. */
@@ -91,11 +88,8 @@ class PayrollProcessingTest extends TestCase
     public function test_percentage_rates_are_computed_from_each_employees_gross(): void
     {
         $period = $this->period();
-        $type = ContributionType::factory()->create();
-        $other = ContributionType::factory()->create();
-
-        ContributionRate::factory()->create(['contribution_type_id' => $type->id, 'calculation_type' => 'percent', 'rate' => 4.5]);
-        ContributionRate::factory()->create(['contribution_type_id' => $other->id, 'calculation_type' => 'fixed', 'rate' => 100]);
+        ContributionRate::factory()->create(['contribution_type' => ContributionType::Sss, 'calculation_type' => 'percent', 'rate' => 4.5]);
+        ContributionRate::factory()->create(['contribution_type' => ContributionType::PhilHealth, 'calculation_type' => 'fixed', 'rate' => 100]);
 
         $employee = $this->workedEmployee(); // gross 2,250
 

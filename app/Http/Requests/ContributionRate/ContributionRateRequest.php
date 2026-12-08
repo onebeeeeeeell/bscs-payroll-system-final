@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\ContributionRate;
 
+use App\Enums\ContributionType;
 use App\Http\Requests\Concerns\ValidatesInput;
 use App\Models\ContributionRate;
 use App\Models\Payroll;
@@ -20,7 +21,7 @@ class ContributionRateRequest extends FormRequest
 
     /*
      * LABEL: Rules
-     * Purpose: Sa create: type at rate. Sa update: rate lang. Hindi na pwedeng
+     * Purpose: Sa create: type (SSS/PhilHealth/Pag-IBIG), calculation type at rate. Sa update: rate lang. Hindi na pwedeng
      * ilipat ng type ang existing na rate (guguluhin nito ang history).
      * calculation_type: 'fixed' (flat PHP amount bawat payroll) o 'percent'
      * (porsyento ng gross pay, 0-100). Rate: numbers at decimal lang, hanggang
@@ -41,7 +42,7 @@ class ContributionRateRequest extends FormRequest
         ];
 
         if (! $this->isMethod('PATCH') && ! $this->isMethod('PUT')) {
-            $rules['contribution_type_id'] = ['required', 'integer', 'exists:contribution_types,id'];
+            $rules['contribution_type'] = ['required', Rule::enum(ContributionType::class)];
         }
 
         return $rules;
@@ -53,6 +54,7 @@ class ContributionRateRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'contribution_type.enum' => 'Select SSS, PhilHealth, or Pag-IBIG.',
             'rate.regex' => 'The rate must be a number with up to 2 decimal places.',
             'rate.max' => $this->isPercent()
                 ? 'The percentage cannot be more than 100.'
